@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Registro de Miembros - DCC</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <nav>
+      <a href="../index.html">&lt;- Volver al Inicio</a>
+    </nav>
+
+    <h1>Registro de Miembros</h1>
+    <p>Los campos marcados con (*) son obligatorios</p>
+
+    <form action="#" method="POST">
+      <fieldset>
+        <h2>Datos del Miembro</h2>
+
+        <div class="form-group">
+          <label for="nombre">Nombre*:</label>
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            placeholder="Juan Pérez"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email*:</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="juan.perez@dcc.uchile.cl"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="telefono">Teléfono*:</label>
+          <input
+            type="tel"
+            id="telefono"
+            name="telefono"
+            placeholder="912345678"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Tipo*:</label>
+          <div>
+            <span>
+              <input
+                type="radio"
+                id="estudiante"
+                name="tipo"
+                value="estudiante"
+              />
+              <label for="estudiante">Pregrado</label>
+            </span>
+            <span>
+              <input
+                type="radio"
+                id="estudiante_posgrado"
+                name="tipo"
+                value="estudiante_posgrado"
+              />
+              <label for="estudiante_posgrado">Posgrado</label>
+            </span>
+            <span>
+              <input
+                type="radio"
+                id="funcionario"
+                name="tipo"
+                value="funcionario"
+              />
+              <label for="funcionario">Funcionario</label>
+            </span>
+            <span>
+              <input
+                type="radio"
+                id="academico"
+                name="tipo"
+                value="academico"
+              />
+              <label for="academico">Académico</label>
+            </span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <h2>Actividades a Informar</h2>
+
+        <div class="form-group">
+          <label for="nombre_act">Nombre*:</label>
+          <input
+            type="text"
+            id="nombre_act"
+            name="nombre_act"
+            placeholder="Yoga"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Tipo de Actividad*:</label>
+          <div>
+            <span>
+              <input
+                type="radio"
+                id="artistica"
+                name="tipo_actividad"
+                value="artistica"
+              />
+              <label for="artistica">Artística</label>
+            </span>
+            <span>
+              <input
+                type="radio"
+                id="deportiva"
+                name="tipo_actividad"
+                value="deportiva"
+              />
+              <label for="deportiva">Deportiva</label>
+            </span>
+            <span>
+              <input
+                type="radio"
+                id="tecnologica"
+                name="tipo_actividad"
+                value="tecnologica"
+              />
+              <label for="tecnologica">Tecnológica</label>
+            </span>
+            <span>
+              <input
+                type="radio"
+                id="otros"
+                name="tipo_actividad"
+                value="otros"
+              />
+              <label for="otros">Otros</label>
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="descripcion">Descripción:</label>
+          <textarea
+            id="descripcion"
+            name="descripcion"
+            rows="4"
+            placeholder="Hacer yoga para mejorar la calidad de vida"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="horarios">Días/Horarios*:</label>
+          <input
+            type="text"
+            id="horarios"
+            name="horarios"
+            placeholder="Lunes y Miércoles 18:00-20:00"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="fotos">Fotos/Videos*:</label>
+          <input
+            type="file"
+            id="fotos"
+            name="fotos"
+            multiple
+            accept="image/*,video/*"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="enlace">Enlace*:</label>
+          <input
+            type="url"
+            id="enlace"
+            name="enlace"
+            placeholder="https://yogaparati.com"
+          />
+        </div>
+
+        <button type="button" class="btn">+ Agregar otra actividad</button>
+      </fieldset>
+
+      <button type="submit" class="btn">Registrar Miembro</button>
+    </form>
+    <script src="../validations.js"></script>
+  </body>
+</html>
