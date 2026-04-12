@@ -6,12 +6,49 @@
   --text-white: #ffffff;
   --text-gray: #b0b0b0;
   --border: rgba(255, 255, 255, 0.1);
-
   --spacing: 24px;
   --radius: 8px;
   --font-sm: 14px;
 }
 
+/* base styles for text: titles, links, paragraphs, center alignment */
+h1,
+h2,
+h3 {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 2.5rem;
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin-bottom: var(--spacing);
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+p {
+  color: var(--text-gray);
+  line-height: 1.6;
+}
+
+/* styles for body, main container */
 body {
   max-width: 1200px;
   margin: 0 auto;
@@ -22,6 +59,37 @@ body {
   min-height: 100vh;
 }
 
+/* styles for sections, card-like containers */
+section {
+  background: rgba(45, 45, 45, 0.8);
+  padding: var(--spacing);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: var(--spacing);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* styles for unordered lists */
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+ul li {
+  background: rgba(45, 45, 45, 0.8);
+  padding: var(--spacing);
+  border-radius: var(--radius);
+  margin-bottom: 15px;
+  border-left: 4px solid var(--primary);
+  transition: all 0.2s ease;
+}
+
+ul li:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(5px);
+}
+
+/* styles for navigation */
 nav {
   margin-bottom: var(--spacing);
   text-align: center;
@@ -41,15 +109,61 @@ nav a:hover {
   color: var(--primary-hover);
 }
 
-section {
-  background: rgba(45, 45, 45, 0.8);
-  padding: var(--spacing);
+/* styles for fieldsets */
+fieldset {
+  background: rgba(35, 35, 35, 0.8);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  padding: var(--spacing);
   margin-bottom: var(--spacing);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
+/* styles for tables */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: var(--spacing);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+table th {
+  background: rgba(45, 45, 45, 0.8);
+  color: var(--primary);
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-white);
+}
+
+table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* styles for images */
+.img-container {
+  text-align: center;
+  margin: 20px 0;
+  padding: 20px;
+  border-radius: var(--radius);
+}
+
+.img-container img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* styles for buttons */
 .btn {
   display: inline-block;
   padding: 12px 24px;
@@ -70,6 +184,7 @@ section {
   border: 1px solid var(--primary);
 }
 
+/* styles for form groups */
 .form-group {
   margin-bottom: var(--spacing);
 }
@@ -80,16 +195,6 @@ section {
   color: var(--text-white);
   font-weight: 500;
   font-size: var(--font-sm);
-}
-
-.form-group div > span {
-  display: inline-flex;
-  align-items: center;
-  margin-right: 20px;
-}
-
-.form-group div > span label {
-  margin-bottom: 0;
 }
 
 .form-group input,
@@ -117,55 +222,17 @@ section {
   color: var(--text-gray);
 }
 
-.table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  margin-bottom: var(--spacing);
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: var(--radius);
-  overflow: hidden;
+.form-group div > span {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 20px;
 }
 
-.table th {
-  background: rgba(45, 45, 45, 0.8);
-  color: var(--primary);
-  padding: 16px;
-  text-align: left;
-  font-weight: 600;
-  font-size: 12px;
+.form-group div > span label {
+  margin-bottom: 0;
 }
 
-.table td {
-  padding: 14px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-white);
-}
-
-.table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-h1,
-h2,
-h3 {
-  color: var(--primary);
-  font-weight: 700;
-}
-
-h1 {
-  font-size: 2.5rem;
-  text-align: center;
-  margin-bottom: 50px;
-}
-
-h2 {
-  font-size: 1.5rem;
-  margin-bottom: var(--spacing);
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--border);
-}
-
+/* styles for radio buttons */
 input[type="radio"] {
   appearance: none;
   width: 18px;
@@ -181,67 +248,7 @@ input[type="radio"]:checked {
   background: var(--primary);
 }
 
-a {
-  color: var(--primary);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-a:hover {
-  color: var(--primary-hover);
-  text-decoration: underline;
-}
-
-.text-center {
-  text-align: center;
-}
-
-fieldset {
-  background: rgba(35, 35, 35, 0.8);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--spacing);
-  margin-bottom: var(--spacing);
-}
-
-p {
-  color: var(--text-gray);
-  line-height: 1.6;
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-}
-
-ul li {
-  background: rgba(45, 45, 45, 0.8);
-  padding: var(--spacing);
-  border-radius: var(--radius);
-  margin-bottom: 15px;
-  border-left: 4px solid var(--primary);
-  transition: all 0.2s ease;
-}
-
-ul li:hover {
-  background: rgba(255, 255, 255, 0.05);
-  transform: translateX(5px);
-}
-
-.img-container {
-  text-align: center;
-  margin: 20px 0;
-  padding: 20px;
-  border-radius: var(--radius);
-}
-
-.img-container img {
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
+/* styles for media queries */
 @media (max-width: 768px) {
   body {
     padding: 16px;
@@ -256,7 +263,7 @@ ul li:hover {
     font-size: 12px;
   }
 
-  .grafico img {
+  .img-container img {
     max-width: 100%;
   }
 }
