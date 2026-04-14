@@ -3,124 +3,153 @@ document.addEventListener("DOMContentLoaded", function () {
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     console.log("Form submitted");
-    if (validateForm()) {
-      console.log("Form is valid");
+    const errors = validateForm();
+    const errorContainer = document.getElementById("error-container");
+
+    if (errors.length === 0) {
+      errorContainer.style.display = "none";
       alert("¡Registro exitoso!");
+      cleanForm();
     } else {
       console.log("Form is invalid");
-      alert("Por favor, completa todos los campos obligatorios correctamente");
+      const errorHTML = `
+        <h3>Por favor, corrige los siguientes errores:</h3>
+        <ul>
+          ${errors.map((error, index) => `<li>${index + 1}. ${error}</li>`).join("")}
+        </ul>
+      `;
+      errorContainer.innerHTML = errorHTML;
+      errorContainer.style.display = "block";
+      errorContainer.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
 });
 
 function validateForm() {
-  let isValid = true;
+  const errors = [];
 
-  isValid = validateMemberName() && isValid;
-  isValid = validateMemberEmail() && isValid;
-  isValid = validateMemberCellphone() && isValid;
-  isValid = validateMemberType() && isValid;
+  const nameResult = validateMemberName();
+  if (!nameResult.isValid) errors.push(nameResult.error);
 
-  isValid = validateActivityName() && isValid;
-  isValid = validateActivityType() && isValid;
-  isValid = validateActivityDescription() && isValid;
-  isValid = validateActivityTime() && isValid;
-  isValid = validateActivityFiles() && isValid;
-  isValid = validateActivityURL() && isValid;
+  const emailResult = validateMemberEmail();
+  if (!emailResult.isValid) errors.push(emailResult.error);
 
-  return isValid;
+  const phoneResult = validateMemberCellphone();
+  if (!phoneResult.isValid) errors.push(phoneResult.error);
+
+  const typeResult = validateMemberType();
+  if (!typeResult.isValid) errors.push(typeResult.error);
+
+  const activityNameResult = validateActivityName();
+  if (!activityNameResult.isValid) errors.push(activityNameResult.error);
+
+  const activityTypeResult = validateActivityType();
+  if (!activityTypeResult.isValid) errors.push(activityTypeResult.error);
+
+  const descriptionResult = validateActivityDescription();
+  if (!descriptionResult.isValid) errors.push(descriptionResult.error);
+
+  const timeResult = validateActivityTime();
+  if (!timeResult.isValid) errors.push(timeResult.error);
+
+  const filesResult = validateActivityFiles();
+  if (!filesResult.isValid) errors.push(filesResult.error);
+
+  const urlResult = validateActivityURL();
+  if (!urlResult.isValid) errors.push(urlResult.error);
+
+  return errors;
 }
 
 function validateMemberName() {
   const nameInput = document.getElementById("nombre");
   const name = nameInput.value.trim();
   if (name === "") {
-    console.log("El nombre está vacío");
-    return false;
+    return { isValid: false, error: "El nombre es obligatorio" };
   }
   if (name.length < 3) {
-    console.log("El nombre debe tener al menos 3 caracteres");
-    return false;
+    return {
+      isValid: false,
+      error: "El nombre debe tener al menos 3 caracteres",
+    };
   }
   const soloLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
   if (!soloLetras.test(name)) {
-    console.log("El nombre solo puede contener letras y espacios");
-    return false;
+    return {
+      isValid: false,
+      error: "El nombre solo puede contener letras y espacios",
+    };
   }
-  console.log("Nombre válido:", name);
-  return true;
+  return { isValid: true, error: null };
 }
 
 function validateMemberEmail() {
   const emailInput = document.getElementById("email");
   const email = emailInput.value.trim();
   if (email === "") {
-    console.log("El email está vacío");
-    return false;
+    return { isValid: false, error: "El email es obligatorio" };
   }
   if (!email.includes("@")) {
-    console.log("El email debe tener @");
-    return false;
+    return { isValid: false, error: "El email debe contener @" };
   }
   const partes = email.split("@");
   if (partes.length !== 2 || !partes[1].includes(".")) {
-    console.log("El email debe tener dominio (ej: gmail.com)");
-    return false;
+    return {
+      isValid: false,
+      error: "El email debe tener un dominio válido (ej: gmail.com)",
+    };
   }
-  console.log("Email válido:", email);
-  return true;
+  return { isValid: true, error: null };
 }
 
 function validateMemberCellphone() {
   const phoneInput = document.getElementById("telefono");
   const phone = phoneInput.value.trim();
   if (phone === "") {
-    console.log("El teléfono está vacío");
-    return false;
+    return { isValid: false, error: "El teléfono es obligatorio" };
   }
-  const soloNumeros = /^[0-9\s]+$/;
+  const soloNumeros = /^[0-9\s+]+$/;
   if (!soloNumeros.test(phone)) {
-    console.log("El teléfono solo puede contener números");
-    return false;
+    return { isValid: false, error: "El teléfono solo puede contener números" };
   }
   const sinEspacios = phone.replace(/\s/g, "");
   if (sinEspacios.startsWith("9") && sinEspacios.length === 9) {
-    console.log("Teléfono válido (formato corto):", phone);
-    return true;
+    return { isValid: true, error: null };
   }
   if (sinEspacios.startsWith("+569") && sinEspacios.length === 12) {
-    console.log("Teléfono válido (formato completo):", phone);
-    return true;
+    return { isValid: true, error: null };
   }
-  console.log(
-    "El teléfono debe tener formato chileno (ej: 9 1234 5678 o +56 9 1234 5678)",
-  );
-  return false;
+  return {
+    isValid: false,
+    error:
+      "El teléfono debe tener formato chileno (ej: 9 1234 5678 o +56 9 1234 5678)",
+  };
 }
 
 function validateMemberType() {
   const tipoSeleccionado = document.querySelector('input[name="tipo"]:checked');
   if (!tipoSeleccionado) {
-    console.log("Debe seleccionar un tipo de miembro");
-    return false;
+    return { isValid: false, error: "Debe seleccionar un tipo de miembro" };
   }
-  console.log("Tipo válido:", tipoSeleccionado.value);
-  return true;
+  return { isValid: true, error: null };
 }
 
 function validateActivityName() {
   const activityInput = document.getElementById("nombre_act");
   const activityName = activityInput.value.trim();
   if (activityName === "") {
-    console.log("El nombre de la actividad está vacío");
-    return false;
+    return {
+      isValid: false,
+      error: "El nombre de la actividad es obligatorio",
+    };
   }
   if (activityName.length < 3) {
-    console.log("El nombre de la actividad debe tener al menos 3 caracteres");
-    return false;
+    return {
+      isValid: false,
+      error: "El nombre de la actividad debe tener al menos 3 caracteres",
+    };
   }
-  console.log("Nombre de actividad válido:", activityName);
-  return true;
+  return { isValid: true, error: null };
 }
 
 function validateActivityType() {
@@ -128,34 +157,31 @@ function validateActivityType() {
     'input[name="tipo_actividad"]:checked',
   );
   if (!tipoActividadSeleccionado) {
-    console.log("Debe seleccionar un tipo de actividad");
-    return false;
+    return { isValid: false, error: "Debe seleccionar un tipo de actividad" };
   }
-  console.log("Tipo de actividad válido:", tipoActividadSeleccionado.value);
-  return true;
+  return { isValid: true, error: null };
 }
 
 function validateActivityDescription() {
   const descriptionInput = document.getElementById("descripcion");
   const description = descriptionInput.value.trim();
   if (description === "") {
-    console.log("La descripción está vacía - ok");
-    return true;
+    return { isValid: true, error: null };
   }
   if (description.length < 10) {
-    console.log("La descripción debe tener al menos 10 caracteres");
-    return false;
+    return {
+      isValid: false,
+      error: "La descripción debe tener al menos 10 caracteres",
+    };
   }
-  console.log("Descripción válida:", description);
-  return true;
+  return { isValid: true, error: null };
 }
 
 function validateActivityTime() {
   const horariosInput = document.getElementById("horarios");
   const horarios = horariosInput.value.trim();
   if (horarios === "") {
-    console.log("Los horarios están vacíos");
-    return false;
+    return { isValid: false, error: "Los días/horarios son obligatorios" };
   }
   const dias = [
     "lunes",
@@ -168,49 +194,48 @@ function validateActivityTime() {
   ];
   const tieneDia = dias.some((dia) => horarios.toLowerCase().includes(dia));
   if (!tieneDia) {
-    console.log("Debe incluir un día de la semana");
-    return false;
+    return {
+      isValid: false,
+      error: "Debe incluir un día de la semana (ej: Lunes)",
+    };
   }
   const tieneHora = /\d{1,2}:\d{2}/.test(horarios);
   if (!tieneHora) {
-    console.log("Debe incluir formato de hora (ej: 18:00)");
-    return false;
+    return {
+      isValid: false,
+      error: "Debe incluir formato de hora (ej: 18:00)",
+    };
   }
-  console.log("Horarios válidos:", horarios);
-  return true;
+  return { isValid: true, error: null };
 }
 
 function validateActivityFiles() {
   const filesInput = document.getElementById("fotos");
   if (filesInput.files.length === 0) {
-    console.log("Debe seleccionar al menos una foto o video");
-    return false;
+    return {
+      isValid: false,
+      error: "Debe seleccionar al menos una foto o video",
+    };
   }
-  console.log(
-    "Archivos válidos:",
-    filesInput.files.length,
-    "archivos seleccionados",
-  );
-  return true;
+  return { isValid: true, error: null };
 }
 
 function validateActivityURL() {
   const urlInput = document.getElementById("enlace");
   const url = urlInput.value.trim();
   if (url === "") {
-    console.log("El enlace está vacío");
-    return false;
+    return { isValid: false, error: "El enlace es obligatorio" };
   }
   if (!url.startsWith("http://") && !url.startsWith("https://")) {
-    console.log("El enlace debe empezar con http:// o https://");
-    return false;
+    return {
+      isValid: false,
+      error: "El enlace debe empezar con http:// o https://",
+    };
   }
   if (!url.includes(".")) {
-    console.log("El enlace debe ser una URL válida");
-    return false;
+    return { isValid: false, error: "El enlace debe ser una URL válida" };
   }
-  console.log("URL válida:", url);
-  return true;
+  return { isValid: true, error: null };
 }
 
 function cleanForm() {
@@ -228,5 +253,4 @@ function cleanForm() {
   document.querySelectorAll('input[name="tipo_actividad"]').forEach((input) => {
     input.checked = false;
   });
-  console.log("Formulario limpiado");
 }
