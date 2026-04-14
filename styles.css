@@ -222,52 +222,6 @@ table tbody tr:hover {
   color: var(--text-gray);
 }
 
-.form-group div > span {
-  display: inline-flex;
-  align-items: center;
-  margin-right: 20px;
-}
-
-.form-group div > span label {
-  margin-bottom: 0;
-}
-
-/* styles for radio buttons */
-input[type="radio"] {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--border);
-  border-radius: 50%;
-  margin-right: 8px;
-  cursor: pointer;
-}
-
-input[type="radio"]:checked {
-  border-color: var(--primary);
-  background: var(--primary);
-}
-
-/* styles for media queries */
-@media (max-width: 768px) {
-  body {
-    padding: 16px;
-  }
-
-  h1 {
-    font-size: 2rem;
-  }
-
-  .btn {
-    padding: 10px 20px;
-    font-size: 12px;
-  }
-
-  .img-container img {
-    max-width: 100%;
-  }
-}
-
 /* styles for error container */
 .error-container {
   background: rgba(231, 76, 60, 0.15);
@@ -307,4 +261,24 @@ input[type="radio"]:checked {
 
 .error-container li:last-child {
   margin-bottom: 0;
+}
+
+/* styles for media queries */
+@media (max-width: 768px) {
+  body {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    font-size: 12px;
+  }
+
+  .img-container img {
+    max-width: 100%;
+  }
 }

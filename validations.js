@@ -127,8 +127,8 @@ function validateMemberCellphone() {
 }
 
 function validateMemberType() {
-  const tipoSeleccionado = document.querySelector('input[name="tipo"]:checked');
-  if (!tipoSeleccionado) {
+  const tipoSeleccionado = document.getElementById("tipo");
+  if (!tipoSeleccionado.value) {
     return { isValid: false, error: "Debe seleccionar un tipo de miembro" };
   }
   return { isValid: true, error: null };
@@ -153,10 +153,8 @@ function validateActivityName() {
 }
 
 function validateActivityType() {
-  const tipoActividadSeleccionado = document.querySelector(
-    'input[name="tipo_actividad"]:checked',
-  );
-  if (!tipoActividadSeleccionado) {
+  const tipoActividadSeleccionado = document.getElementById("tipo_actividad");
+  if (!tipoActividadSeleccionado.value) {
     return { isValid: false, error: "Debe seleccionar un tipo de actividad" };
   }
   return { isValid: true, error: null };
@@ -247,10 +245,6 @@ function cleanForm() {
   document.getElementById("horarios").value = "";
   document.getElementById("fotos").value = "";
   document.getElementById("enlace").value = "";
-  document.querySelectorAll('input[name="tipo"]').forEach((input) => {
-    input.checked = false;
-  });
-  document.querySelectorAll('input[name="tipo_actividad"]').forEach((input) => {
-    input.checked = false;
-  });
+  document.getElementById("tipo").value = "";
+  document.getElementById("tipo_actividad").value = "";
 }
