@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <title>Estadísticas y Métricas - DCC</title>
-    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
   </head>
   <body>
     <nav>
-      <a href="../index.html">&lt;- Volver al Inicio</a>
+      <a href="{{ url_for('index') }}">&lt;- Volver al Inicio</a>
     </nav>
 
     <h1>Estadísticas y Métricas de la Comunidad</h1>
@@ -27,7 +27,7 @@
         <li>Académicos (15%)</li>
       </ul>
       <div class="img-container">
-        <img src="../img/grafico_torta_miembros.png" alt="gráfico de torta" />
+        <img src="{{ url_for('static', filename='img/grafico_torta_miembros.png') }}" alt="gráfico de torta" />
       </div>
     </section>
 
@@ -41,7 +41,7 @@
       </ul>
       <div class="img-container">
         <img
-          src="../img/grafico_barras_actividades.png"
+          src="{{ url_for('static', filename='img/grafico_barras_actividades.png') }}"
           alt="gráfico de barras"
         />
       </div>

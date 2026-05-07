@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <title>Listado de Miembros</title>
-    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
   </head>
   <body>
     <nav>
-      <a href="../index.html">&lt;- Volver al Inicio</a>
+      <a href="{{ url_for('index') }}">&lt;- Volver al Inicio</a>
     </nav>
 
     <h1>Listado de Miembros</h1>
@@ -52,19 +52,19 @@
           <td>Juan Pérez</td>
           <td>juan@dcc.cl</td>
           <td>Pregrado</td>
-          <td><a href="detalle.html">Ver detalle</a></td>
+          <td><a href="{{ url_for('detalle') }}">Ver detalle</a></td>
         </tr>
         <tr>
           <td>Ana Rojas</td>
           <td>ana@dcc.cl</td>
           <td>Académico</td>
-          <td><a href="detalle.html">Ver detalle</a></td>
+          <td><a href="{{ url_for('detalle') }}">Ver detalle</a></td>
         </tr>
         <tr>
           <td>Luis Gómez</td>
           <td>luis@dcc.cl</td>
           <td>Funcionario</td>
-          <td><a href="detalle.html">Ver detalle</a></td>
+          <td><a href="{{ url_for('detalle') }}">Ver detalle</a></td>
         </tr>
       </tbody>
     </table>

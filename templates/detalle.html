@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <title>Detalle del Miembro - DCC</title>
-    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
   </head>
   <body>
     <nav>
-      <a href="listado.html">&lt;- Volver al Listado</a>
+      <a href="{{ url_for('listado') }}">&lt;- Volver al Listado</a>
     </nav>
 
     <h1>Detalle del Miembro</h1>
@@ -38,7 +38,7 @@
           </p>
           <p>Archivos adjuntos:</p>
           <div class="img-container">
-            <img src="../img/guitarra.jpg" alt="gráfico de guitarra" />
+            <img src="{{ url_for('static', filename='img/guitarra.jpg') }}" alt="gráfico de guitarra" />
           </div>
           <a href="#">[ Ver ensayo.mp4 ]</a>
         </li>
@@ -52,7 +52,7 @@
             <a href="https://chess.com/club_dcc">https://chess.com/club_dcc</a>
           </p>
           <div class="img-container">
-            <img src="../img/ajedrez.jpg" alt="gráfico de ajedrez" />
+            <img src="{{ url_for('static', filename='img/ajedrez.jpg') }}" alt="gráfico de ajedrez" />
           </div>
           <a href="#">[ Ver torneo.jpg ]</a>
         </li>
