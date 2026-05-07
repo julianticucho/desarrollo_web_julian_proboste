@@ -1,140 +1,138 @@
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Registro de Miembros - DCC</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
-  </head>
-  <body>
-    <nav>
-      <a href="{{ url_for('index') }}">&lt;- Volver al Inicio</a>
-    </nav>
+{% extends 'base.html' %}
 
-    <h1>Registro de Miembros</h1>
-    <p>Los campos marcados con (*) son obligatorios</p>
+{% block title %}
+Registro de Miembros - DCC
+{% endblock %}
 
-    <form action="#" method="POST">
-      <section
-        id="error-container"
-        class="error-container"
-        style="display: none"
-      ></section>
+{% block content %}
+<nav>
+  <a href="{{ url_for('index') }}">&lt;- Volver al Inicio</a>
+</nav>
 
-      <fieldset>
-        <h2>Datos del Miembro</h2>
+<h1>Registro de Miembros</h1>
+<p>Los campos marcados con (*) son obligatorios</p>
 
-        <div class="form-group">
-          <label for="nombre">Nombre*:</label>
-          <input
-            type="text"
-            id="nombre"
-            name="nombre"
-            placeholder="Juan Pérez"
-          />
-        </div>
+<form action="#" method="POST">
+  <section
+    id="error-container"
+    class="error-container"
+    style="display: none"
+  ></section>
 
-        <div class="form-group">
-          <label for="email">Email*:</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="juan.perez@dcc.uchile.cl"
-          />
-        </div>
+  <fieldset>
+    <h2>Datos del Miembro</h2>
 
-        <div class="form-group">
-          <label for="telefono">Teléfono*:</label>
-          <input
-            type="tel"
-            id="telefono"
-            name="telefono"
-            placeholder="912345678"
-          />
-        </div>
+    <div class="form-group">
+      <label for="nombre">Nombre*:</label>
+      <input
+        type="text"
+        id="nombre"
+        name="nombre"
+        placeholder="Juan Pérez"
+      />
+    </div>
 
-        <div class="form-group">
-          <label for="tipo">Tipo*:</label>
-          <select id="tipo" name="tipo">
-            <option value="">Selecciona una opción</option>
-            <option value="estudiante">Pregrado</option>
-            <option value="estudiante_posgrado">Posgrado</option>
-            <option value="funcionario">Funcionario</option>
-            <option value="academico">Académico</option>
-          </select>
-        </div>
-      </fieldset>
+    <div class="form-group">
+      <label for="email">Email*:</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="juan.perez@dcc.uchile.cl"
+      />
+    </div>
 
-      <fieldset>
-        <h2>Actividades a Informar</h2>
+    <div class="form-group">
+      <label for="telefono">Teléfono*:</label>
+      <input
+        type="tel"
+        id="telefono"
+        name="telefono"
+        placeholder="912345678"
+      />
+    </div>
 
-        <div class="form-group">
-          <label for="nombre_act">Nombre*:</label>
-          <input
-            type="text"
-            id="nombre_act"
-            name="nombre_act"
-            placeholder="Yoga"
-          />
-        </div>
+    <div class="form-group">
+      <label for="tipo">Tipo*:</label>
+      <select id="tipo" name="tipo">
+        <option value="">Selecciona una opción</option>
+        <option value="estudiante">Pregrado</option>
+        <option value="estudiante_posgrado">Posgrado</option>
+        <option value="funcionario">Funcionario</option>
+        <option value="academico">Académico</option>
+      </select>
+    </div>
+  </fieldset>
 
-        <div class="form-group">
-          <label for="tipo_actividad">Tipo de Actividad*:</label>
-          <select id="tipo_actividad" name="tipo_actividad">
-            <option value="">Selecciona una opción</option>
-            <option value="artistica">Artística</option>
-            <option value="deportiva">Deportiva</option>
-            <option value="tecnologica">Tecnológica</option>
-            <option value="otros">Otros</option>
-          </select>
-        </div>
+  <fieldset>
+    <h2>Actividades a Informar</h2>
 
-        <div class="form-group">
-          <label for="descripcion">Descripción:</label>
-          <textarea
-            id="descripcion"
-            name="descripcion"
-            rows="4"
-            placeholder="Hacer yoga para mejorar la calidad de vida"
-          ></textarea>
-        </div>
+    <div class="form-group">
+      <label for="nombre_act">Nombre*:</label>
+      <input
+        type="text"
+        id="nombre_act"
+        name="nombre_act"
+        placeholder="Yoga"
+      />
+    </div>
 
-        <div class="form-group">
-          <label for="horarios">Días/Horarios*:</label>
-          <input
-            type="text"
-            id="horarios"
-            name="horarios"
-            placeholder="Lunes y Miércoles 18:00-20:00"
-          />
-        </div>
+    <div class="form-group">
+      <label for="tipo_actividad">Tipo de Actividad*:</label>
+      <select id="tipo_actividad" name="tipo_actividad">
+        <option value="">Selecciona una opción</option>
+        <option value="artistica">Artística</option>
+        <option value="deportiva">Deportiva</option>
+        <option value="tecnologica">Tecnológica</option>
+        <option value="otros">Otros</option>
+      </select>
+    </div>
 
-        <div class="form-group">
-          <label for="fotos">Fotos/Videos*:</label>
-          <input
-            type="file"
-            id="fotos"
-            name="fotos"
-            multiple
-            accept="image/*,video/*"
-          />
-        </div>
+    <div class="form-group">
+      <label for="descripcion">Descripción:</label>
+      <textarea
+        id="descripcion"
+        name="descripcion"
+        rows="4"
+        placeholder="Hacer yoga para mejorar la calidad de vida"
+      ></textarea>
+    </div>
 
-        <div class="form-group">
-          <label for="enlace">Enlace*:</label>
-          <input
-            type="url"
-            id="enlace"
-            name="enlace"
-            placeholder="https://yogaparati.com"
-          />
-        </div>
+    <div class="form-group">
+      <label for="horarios">Días/Horarios*:</label>
+      <input
+        type="text"
+        id="horarios"
+        name="horarios"
+        placeholder="Lunes y Miércoles 18:00-20:00"
+      />
+    </div>
 
-        <button type="button" class="btn">+ Agregar otra actividad</button>
-      </fieldset>
+    <div class="form-group">
+      <label for="fotos">Fotos/Videos*:</label>
+      <input
+        type="file"
+        id="fotos"
+        name="fotos"
+        multiple
+        accept="image/*,video/*"
+      />
+    </div>
 
-      <button type="submit" class="btn">Registrar Miembro</button>
-    </form>
-    <script src="{{ url_for('static', filename='js/validations.css') }}"></script>
-  </body>
-</html>
+    <div class="form-group">
+      <label for="enlace">Enlace*:</label>
+      <input
+        type="url"
+        id="enlace"
+        name="enlace"
+        placeholder="https://yogaparati.com"
+      />
+    </div>
+
+    <button type="button" class="btn">+ Agregar otra actividad</button>
+  </fieldset>
+
+  <button type="submit" class="btn">Registrar Miembro</button>
+</form>
+<script src="{{ url_for('static', filename='js/validations.css') }}"></script>
+{% endblock %}

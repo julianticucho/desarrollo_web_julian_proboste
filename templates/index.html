@@ -1,26 +1,24 @@
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Sistema de Gestión de Actividades - DCC</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
-  </head>
-  <body>
-    <h1>Sistema de Gestión de Actividades - DCC</h1>
-    <p>Bienvenido(a). Seleccione una opción para continuar:</p>
-    <ul>
-      <li>
-        <a href="{{ url_for('registro') }}" class="btn">Registro</a>
-        <p>Registrar nuevos miembros y actividades</p>
-      </li>
-      <li>
-        <a href="{{ url_for('listado') }}" class="btn">Listado</a>
-        <p>Ver tabla de miembros, filtrar y buscar</p>
-      </li>
-      <li>
-        <a href="{{ url_for('estadisticas') }}" class="btn">Estadísticas</a>
-        <p>Ver indicadores y métricas de la comunidad</p>
-      </li>
-    </ul>
-  </body>
-</html>
+{% extends 'base.html' %}
+
+{% block title %}
+Sistema de Gestión de Actividades - DCC
+{% endblock %}
+
+{% block content %}
+<h1>Sistema de Gestión de Actividades - DCC</h1>
+<p>Bienvenido(a). Seleccione una opción para continuar:</p>
+<ul>
+  <li>
+    <a href="{{ url_for('registro') }}" class="btn">Registro</a>
+    <p>Registrar nuevos miembros y actividades</p>
+  </li>
+  <li>
+    <a href="{{ url_for('listado') }}" class="btn">Listado</a>
+    <p>Ver tabla de miembros, filtrar y buscar</p>
+  </li>
+  <li>
+    <a href="{{ url_for('estadisticas') }}" class="btn">Estadísticas</a>
+    <p>Ver indicadores y métricas de la comunidad</p>
+  </li>
+</ul>
+{% endblock %}
