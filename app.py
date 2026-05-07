@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 
@@ -7,6 +8,14 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://cc5002:programacionweb@
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
+# configuración para subir archivos (16MB máximo)
+UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+
+# modelos sqlalchemy
 class Region(db.Model):
     """Tabla de regiones de Chile"""
     __tablename__ = 'region'
@@ -67,6 +76,7 @@ class Foto(db.Model):
     nombre_archivo = db.Column(db.String(300), nullable=False)  # nombre original
     actividad_id = db.Column(db.Integer, db.ForeignKey('actividad.id'), nullable=False)
 
+# rutas
 @app.route('/')
 def index():
     return render_template('index.html')
