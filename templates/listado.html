@@ -12,30 +12,33 @@ Listado de Miembros - DCC
 <h1>Listado de Miembros</h1>
 
 <section>
-  <div class="form-group">
-    <label for="buscar">Buscar:</label>
-    <input
-      type="text"
-      id="buscar"
-      name="buscar"
-      placeholder="Buscar por nombre o email..."
-    />
-  </div>
-
-  <div class="form-group">
-    <label for="filtro_comuna">Filtrar por comuna:</label>
-    <select id="filtro_comuna" name="filtro_comuna">
-      <option value="">Todas las comunas</option>
-      {% for comuna in comunas %}
-        <option value="{{ comuna.id }}" {% if filtro_comuna == comuna.id|string %}selected{% endif %}>
-          {{ comuna.nombre }}
-        </option>
-      {% endfor %}
-    </select>
-  </div>
-
-  <button type="button" class="btn">Aplicar filtros</button>
-  <button type="button" class="btn">Limpiar filtros</button>
+  <form method="GET" action="{{ url_for('listado') }}">
+    <div class="form-group">
+      <label for="buscar">Buscar:</label>
+      <input
+        type="text"
+        id="buscar"
+        name="buscar"
+        value="{{ buscar }}"
+        placeholder="Buscar por nombre o email..."
+      />
+    </div>
+ 
+    <div class="form-group">
+      <label for="filtro_comuna">Filtrar por comuna:</label>
+      <select id="filtro_comuna" name="filtro_comuna">
+        <option value="">Todas las comunas</option>
+        {% for comuna in comunas %}
+          <option value="{{ comuna.id }}" {% if filtro_comuna == comuna.id|string %}selected{% endif %}>
+            {{ comuna.nombre }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+ 
+    <button type="submit" class="btn">Aplicar filtros</button>
+    <a href="{{ url_for('listado') }}" class="btn">Limpiar filtros</a>
+  </form>
 </section>
 
 <table>
