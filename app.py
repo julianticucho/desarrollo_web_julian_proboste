@@ -45,8 +45,7 @@ class Miembro(db.Model):
     email = db.Column(db.String(80), nullable=False)
     telefono = db.Column(db.String(15), nullable=False)
     fecha_registro = db.Column(db.DateTime, nullable=False)
-    comuna_id = db.Column(db.Integer, db.ForeignKey('comuna.id'), nullable=False)
-    tipo = db.Column(db.String(50), nullable=False)  
+    comuna_id = db.Column(db.Integer, db.ForeignKey('comuna.id'), nullable=False) 
     
     # un miembro tiene muchas actividades
     actividades = db.relationship('Actividad', backref='miembro', lazy=True, cascade='all, delete-orphan')
@@ -79,7 +78,8 @@ class Foto(db.Model):
 # rutas
 @app.route('/')
 def index():
-    return render_template('index.html')
+    ultimos_miembros = Miembro.query.order_by(Miembro.fecha_registro.desc()).limit(5).all()
+    return render_template('index.html', miembros=ultimos_miembros)
 
 @app.route('/registro')
 def registro():
