@@ -11,7 +11,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
 # configuración para subir archivos (16MB máximo)
-UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
+UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads')
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  
 if not os.path.exists(UPLOAD_FOLDER):
@@ -59,8 +59,8 @@ class Actividad(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     miembro_id = db.Column(db.Integer, db.ForeignKey('miembro.id'), nullable=False)
     dia = db.Column(db.Enum('lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo', name='dias_semana'), nullable=False)
-    hora_inicio = db.Column(db.String(5), nullable=False)  # formato HH:MM
-    duracion = db.Column(db.String(5), nullable=False)     # formato HH:MM
+    hora_inicio = db.Column(db.String(5), nullable=False) 
+    duracion = db.Column(db.String(5), nullable=False)     
     tipo = db.Column(db.Enum('arte', 'deporte', 'tecnología', 'social', 'recreación', 'otra', name='tipos_actividad'), nullable=False)
     nombre = db.Column(db.String(45), nullable=False)
     descripcion = db.Column(db.Text(500), nullable=True)
@@ -73,8 +73,8 @@ class Foto(db.Model):
     """Tabla de fotos/videos asociados a cada actividad"""
     __tablename__ = 'foto'
     id = db.Column(db.Integer, primary_key=True)
-    ruta_archivo = db.Column(db.String(300), nullable=False)   # ruta en servidor
-    nombre_archivo = db.Column(db.String(300), nullable=False)  # nombre original
+    ruta_archivo = db.Column(db.String(300), nullable=False)  
+    nombre_archivo = db.Column(db.String(300), nullable=False)  
     actividad_id = db.Column(db.Integer, db.ForeignKey('actividad.id'), nullable=False)
 
 # rutas
@@ -179,7 +179,7 @@ def registrar():
                     foto = Foto(
                         actividad_id=nueva_actividad.id,
                         nombre_archivo=filename_unico,
-                        ruta_archivo=ruta
+                        ruta_archivo=filename_unico
                     )
                     db.session.add(foto)
         
@@ -229,7 +229,18 @@ def listado():
 
 @app.route('/detalle')
 def detalle():
-    return render_template('detalle.html')
+    id = request.args.get('id', type=int)
+    
+    if not id:
+        flash('ID de miembro no válido', 'error')
+        return redirect(url_for('listado'))
+
+    miembro = Miembro.query.get_or_404(id)
+    actividades = Actividad.query.filter_by(miembro_id=id).all()
+    for act in actividades:
+        act.fotos = Foto.query.filter_by(actividad_id=act.id).all()
+    
+    return render_template('detalle.html', miembro=miembro, actividades=actividades)
 
 @app.route('/estadisticas')
 def estadisticas():

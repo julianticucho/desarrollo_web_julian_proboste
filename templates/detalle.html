@@ -12,50 +12,42 @@ Detalle del Miembro - DCC
 <h1>Detalle del Miembro</h1>
 
 <section>
-  <p><strong>Nombre:</strong> Juan Pérez</p>
-  <p><strong>Email:</strong> juan@dcc.cl</p>
-  <p><strong>Teléfono:</strong> 912345678</p>
-  <p><strong>Tipo:</strong> Posgrado</p>
+  <p><strong>Nombre:</strong> {{ miembro.nombre }}</p>
+  <p><strong>Email:</strong> {{ miembro.email }}</p>
+  <p><strong>Teléfono:</strong> {{ miembro.telefono }}</p>
+  <p><strong>Comuna:</strong> {{ miembro.comuna.nombre }}</p>
+  <p><strong>Región:</strong> {{ miembro.comuna.region.nombre }}</p>
+  <p><strong>Fecha registro:</strong> {{ miembro.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</p>
 </section>
-
+ 
 <section>
   <h2>Actividades Publicadas</h2>
-  <ul>
-    <li>
-      <h3>Taller de Guitarra</h3>
-      <p>Tipo: Artística</p>
-      <p>Horario: Lunes 18:00 - 20:00</p>
-      <p>
-        Descripción: Aprende a tocar la guitarra con un profesor
-        experimentado.
-      </p>
-      <p>
-        Enlace:
-        <a href="https://youtube.com/user_video"
-          >https://youtube.com/user_video</a
-        >
-      </p>
-      <p>Archivos adjuntos:</p>
-      <div class="img-container">
-        <img src="{{ url_for('static', filename='img/guitarra.jpg') }}" alt="gráfico de guitarra" />
-      </div>
-      <a href="#">[ Ver ensayo.mp4 ]</a>
-    </li>
-    <li>
-      <h3>Club de Ajedrez</h3>
-      <p>Tipo: Otros</p>
-      <p>Horario: Miércoles y Viernes 12:00 - 14:00</p>
-      <p>Descripción: Juega ajedrez con otros miembros del departamento.</p>
-      <p>
-        Enlace:
-        <a href="https://chess.com/club_dcc">https://chess.com/club_dcc</a>
-      </p>
-      <div class="img-container">
-        <img src="{{ url_for('static', filename='img/ajedrez.jpg') }}" alt="gráfico de ajedrez" />
-      </div>
-      <a href="#">[ Ver torneo.jpg ]</a>
-    </li>
-  </ul>
+  {% if actividades %}
+    <ul>
+      {% for act in actividades %}
+      <li>
+        <h3>{{ act.nombre }}</h3>
+        <p>Tipo: {{ act.tipo }}</p>
+        <p>Horario: {{ act.dia }} {{ act.hora_inicio }} - {{ act.duracion }}</p>
+        <p>Descripción: {{ act.descripcion }}</p>
+        {% if act.fotos %}
+          <p>Archivos adjuntos:</p>
+          <div class="img-container">
+            {% for foto in act.fotos %}
+              {% if foto.ruta_archivo.lower().endswith(('.jpg', '.jpeg', '.png', '.gif')) %}
+                <img src="{{ url_for('static', filename='uploads/' + foto.ruta_archivo) }}" alt="{{ foto.ruta_archivo }}" />
+              {% elif foto.ruta_archivo.lower().endswith(('.mp4', '.webm', '.mov')) %}
+                <a href="{{ url_for('static', filename='uploads/' + foto.ruta_archivo) }}">[ Ver {{ foto.ruta_archivo }} ]</a>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No hay actividades registradas</p>
+  {% endif %}
 </section>
 {% endblock %}
 
