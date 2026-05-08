@@ -88,18 +88,6 @@ def registro():
     regiones = Region.query.order_by(Region.id).all()
     return render_template('registro.html', regiones=regiones)
 
-@app.route('/listado')
-def listado():
-    return render_template('listado.html')
-
-@app.route('/detalle')
-def detalle():
-    return render_template('detalle.html')
-
-@app.route('/estadisticas')
-def estadisticas():
-    return render_template('estadisticas.html')
-
 @app.route('/api/comunas/<int:region_id>')
 def api_comunas(region_id):
     comunas = Comuna.query.filter_by(region_id=region_id).order_by(Comuna.nombre).all()
@@ -204,6 +192,48 @@ def registrar():
         flash(f'Error: {str(e)}', 'error')
         regiones = Region.query.order_by(Region.id).all()
         return render_template('registro.html', regiones=regiones, errores=[str(e)])
+
+
+@app.route('/listado')
+def listado():
+    page = request.args.get('page', 1, type=int)
+    per_page = 5  
+    buscar = request.args.get('buscar', '')
+    filtro_comuna = request.args.get('filtro_comuna', '')
+    comunas = Comuna.query.order_by(Comuna.nombre).all()
+    query = Miembro.query
+    
+    if buscar:
+        query = query.filter(
+            db.or_(
+                Miembro.nombre.contains(buscar),
+                Miembro.email.contains(buscar)
+            )
+        )
+    
+    if filtro_comuna:
+        query = query.filter(Miembro.comuna_id == int(filtro_comuna))
+    
+    query = query.order_by(Miembro.fecha_registro.desc())
+    pagination = query.paginate(page=page, per_page=per_page, error_out=False)
+    miembros = pagination.items
+    
+    return render_template(
+        'listado.html', 
+        miembros=miembros, 
+        pagination=pagination,
+        buscar=buscar,
+        filtro_comuna=filtro_comuna,
+        comunas=comunas
+    )
+
+@app.route('/detalle')
+def detalle():
+    return render_template('detalle.html')
+
+@app.route('/estadisticas')
+def estadisticas():
+    return render_template('estadisticas.html')
 
 if __name__ == '__main__':    
     app.run(debug=True)

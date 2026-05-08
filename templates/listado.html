@@ -23,13 +23,14 @@ Listado de Miembros - DCC
   </div>
 
   <div class="form-group">
-    <label for="filtro_tipo">Filtrar por tipo:</label>
-    <select id="filtro_tipo" name="filtro_tipo">
-      <option value="todos">Todos</option>
-      <option value="estudiante">Pregrado</option>
-      <option value="estudiante_posgrado">Posgrado</option>
-      <option value="funcionario">Funcionario</option>
-      <option value="academico">Académico</option>
+    <label for="filtro_comuna">Filtrar por comuna:</label>
+    <select id="filtro_comuna" name="filtro_comuna">
+      <option value="">Todas las comunas</option>
+      {% for comuna in comunas %}
+        <option value="{{ comuna.id }}" {% if filtro_comuna == comuna.id|string %}selected{% endif %}>
+          {{ comuna.nombre }}
+        </option>
+      {% endfor %}
     </select>
   </div>
 
@@ -42,36 +43,36 @@ Listado de Miembros - DCC
     <tr>
       <th>Nombre</th>
       <th>Email</th>
-      <th>Tipo</th>
+      <th>Comuna</th>
       <th>Acción</th>
     </tr>
   </thead>
   <tbody>
+    {% for miembro in miembros %}
     <tr>
-      <td>Juan Pérez</td>
-      <td>juan@dcc.cl</td>
-      <td>Pregrado</td>
-      <td><a href="{{ url_for('detalle') }}">Ver detalle</a></td>
+      <td>{{ miembro.nombre }}</td>
+      <td>{{ miembro.email }}</td>
+      <td>{{ miembro.comuna.nombre }}</td>
+      <td><a href="{{ url_for('detalle', id=miembro.id) }}">Ver detalle</a></td>
     </tr>
-    <tr>
-      <td>Ana Rojas</td>
-      <td>ana@dcc.cl</td>
-      <td>Académico</td>
-      <td><a href="{{ url_for('detalle') }}">Ver detalle</a></td>
-    </tr>
-    <tr>
-      <td>Luis Gómez</td>
-      <td>luis@dcc.cl</td>
-      <td>Funcionario</td>
-      <td><a href="{{ url_for('detalle') }}">Ver detalle</a></td>
-    </tr>
+    {% endfor %}
   </tbody>
 </table>
 
 <div>
-  <button type="button" class="btn">&lt;&lt; Anterior</button>
-  <span>Pág. 1 de 5</span>
-  <button type="button" class="btn">Siguiente &gt;&gt;</button>
+  {% if pagination.has_prev %}
+    <a href="{{ url_for('listado', page=pagination.prev_num, buscar=buscar, filtro_comuna=filtro_comuna) }}" class="btn">Anterior</a>
+  {% else %}
+    <button type="button" class="btn" disabled>Anterior</button>
+  {% endif %}
+  
+  <span>Pág. {{ pagination.page }} de {{ pagination.pages }}</span>
+  
+  {% if pagination.has_next %}
+    <a href="{{ url_for('listado', page=pagination.next_num, buscar=buscar, filtro_comuna=filtro_comuna) }}" class="btn">Siguiente</a>
+  {% else %}
+    <button type="button" class="btn" disabled>Siguiente</button>
+  {% endif %}
 </div>
 {% endblock %}
 
