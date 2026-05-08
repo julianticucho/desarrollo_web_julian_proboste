@@ -12,12 +12,19 @@ Registro de Miembros - DCC
 <h1>Registro de Miembros</h1>
 <p>Los campos marcados con (*) son obligatorios</p>
 
-<form action="#" method="POST">
-  <section
-    id="error-container"
-    class="error-container"
-    style="display: none"
-  ></section>
+<form action="{{ url_for('registrar') }}" method="POST" enctype="multipart/form-data">
+  {% if errores %}
+  <section class="error-container">
+    <h3>Por favor corrige los siguientes errores:</h3>
+    <ul>
+      {% for error in errores %}
+      <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section id="error-container" class="error-container" style="display: none;"></section>
 
   <fieldset>
     <h2>Datos del Miembro</h2>
@@ -53,13 +60,19 @@ Registro de Miembros - DCC
     </div>
 
     <div class="form-group">
-      <label for="tipo">Tipo*:</label>
-      <select id="tipo" name="tipo">
-        <option value="">Selecciona una opción</option>
-        <option value="estudiante">Pregrado</option>
-        <option value="estudiante_posgrado">Posgrado</option>
-        <option value="funcionario">Funcionario</option>
-        <option value="academico">Académico</option>
+      <label for="region">Región*:</label>
+      <select id="region" name="region">
+        <option value="">Selecciona una región</option>
+        {% for region in regiones %}
+        <option value="{{ region.id }}">{{ region.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="comuna">Comuna*:</label>
+      <select id="comuna" name="comuna" disabled>
+        <option value="">Primero selecciona una región</option>
       </select>
     </div>
   </fieldset>
@@ -81,10 +94,12 @@ Registro de Miembros - DCC
       <label for="tipo_actividad">Tipo de Actividad*:</label>
       <select id="tipo_actividad" name="tipo_actividad">
         <option value="">Selecciona una opción</option>
-        <option value="artistica">Artística</option>
-        <option value="deportiva">Deportiva</option>
-        <option value="tecnologica">Tecnológica</option>
-        <option value="otros">Otros</option>
+        <option value="arte">Arte</option>
+        <option value="deporte">Deporte</option>
+        <option value="tecnología">Tecnología</option>
+        <option value="social">Social</option>
+        <option value="recreación">Recreación</option>
+        <option value="otra">Otra</option>
       </select>
     </div>
 
@@ -99,13 +114,27 @@ Registro de Miembros - DCC
     </div>
 
     <div class="form-group">
-      <label for="horarios">Días/Horarios*:</label>
-      <input
-        type="text"
-        id="horarios"
-        name="horarios"
-        placeholder="Lunes y Miércoles 18:00-20:00"
-      />
+      <label for="dia">Día*:</label>
+      <select id="dia" name="dia">
+        <option value="">Selecciona un día</option>
+        <option value="lunes">Lunes</option>
+        <option value="martes">Martes</option>
+        <option value="miércoles">Miércoles</option>
+        <option value="jueves">Jueves</option>
+        <option value="viernes">Viernes</option>
+        <option value="sábado">Sábado</option>
+        <option value="domingo">Domingo</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="hora_inicio">Hora inicio* (HH:MM):</label>
+      <input type="time" id="hora_inicio" name="hora_inicio" />
+    </div>
+    
+    <div class="form-group">
+      <label for="duracion">Duración* (HH:MM):</label>
+      <input type="text" id="duracion" name="duracion" placeholder="01:30" pattern="[0-9]{2}:[0-9]{2}" />
     </div>
 
     <div class="form-group">
@@ -119,20 +148,10 @@ Registro de Miembros - DCC
       />
     </div>
 
-    <div class="form-group">
-      <label for="enlace">Enlace*:</label>
-      <input
-        type="url"
-        id="enlace"
-        name="enlace"
-        placeholder="https://yogaparati.com"
-      />
-    </div>
-
     <button type="button" class="btn">+ Agregar otra actividad</button>
   </fieldset>
 
   <button type="submit" class="btn">Registrar Miembro</button>
 </form>
-<script src="{{ url_for('static', filename='js/validations.css') }}"></script>
+<script src="{{ url_for('static', filename='js/validations.js') }}"></script>
 {% endblock %}
