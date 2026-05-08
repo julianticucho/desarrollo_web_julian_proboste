@@ -4,43 +4,45 @@ from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 from werkzeug.utils import secure_filename
 
+
+# se inicializa la aplicación con configuraciones para:
+# - conexión a base de datos MySQL mediante SQLAlchemy
+# - clave secreta para mensajes flash
+# - desactivación de tracking de modificaciones para optimizar recursos
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '123456'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://cc5002:programacionweb@localhost:3306/tarea2'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
-# configuración para subir archivos (16MB máximo)
+# los archivos (fotos y videos de actividades) se almacenan en
+# static/uploads/ para que Flask pueda servirlos como archivos estáticos,
+# se establece un límite de 16MB por seguridad y se crea el directorio
+# automáticamente si no existe.
 UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads')
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
-# modelos sqlalchemy
+# definición de las tablas de la base de datos usando ORM.
+# tablas: Region, Comuna, Miembro, Actividad, Foto
 class Region(db.Model):
-    """Tabla de regiones de Chile"""
     __tablename__ = 'region'
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(200), nullable=False)
-    
-    # una región tiene muchas comunas
     comunas = db.relationship('Comuna', backref='region', lazy=True)
  
  
 class Comuna(db.Model):
-    """Tabla de comunas, cada una pertenece a una región"""
     __tablename__ = 'comuna'
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(200), nullable=False)
     region_id = db.Column(db.Integer, db.ForeignKey('region.id'), nullable=False)
-    
-    # una comuna tiene muchos miembros
     miembros = db.relationship('Miembro', backref='comuna', lazy=True)
  
  
 class Miembro(db.Model):
-    """Tabla de miembros registrados en el sistema"""
     __tablename__ = 'miembro'
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(255), nullable=False)
@@ -48,13 +50,10 @@ class Miembro(db.Model):
     telefono = db.Column(db.String(15), nullable=False)
     fecha_registro = db.Column(db.DateTime, nullable=False)
     comuna_id = db.Column(db.Integer, db.ForeignKey('comuna.id'), nullable=False) 
-    
-    # un miembro tiene muchas actividades
     actividades = db.relationship('Actividad', backref='miembro', lazy=True, cascade='all, delete-orphan')
  
  
 class Actividad(db.Model):
-    """Tabla de actividades que publica cada miembro"""
     __tablename__ = 'actividad'
     id = db.Column(db.Integer, primary_key=True)
     miembro_id = db.Column(db.Integer, db.ForeignKey('miembro.id'), nullable=False)
@@ -64,25 +63,36 @@ class Actividad(db.Model):
     tipo = db.Column(db.Enum('arte', 'deporte', 'tecnología', 'social', 'recreación', 'otra', name='tipos_actividad'), nullable=False)
     nombre = db.Column(db.String(45), nullable=False)
     descripcion = db.Column(db.Text(500), nullable=True)
-    
-    # una actividad tiene muchas fotos
     fotos = db.relationship('Foto', backref='actividad', lazy=True, cascade='all, delete-orphan')
  
  
 class Foto(db.Model):
-    """Tabla de fotos/videos asociados a cada actividad"""
     __tablename__ = 'foto'
     id = db.Column(db.Integer, primary_key=True)
     ruta_archivo = db.Column(db.String(300), nullable=False)  
     nombre_archivo = db.Column(db.String(300), nullable=False)  
     actividad_id = db.Column(db.Integer, db.ForeignKey('actividad.id'), nullable=False)
 
-# rutas
+
+# RUTAS DE LA APLICACIÓN - VISTAS PRINCIPALES
+
+# PAGINA DE INICIO
+# muestra los últimos 5 miembros registrados ordenados por fecha,
+# esta página es la portada de la aplicación y da acceso a las
+# demás funcionalidades (registro, listado, estadísticas).
 @app.route('/')
 def index():
     ultimos_miembros = Miembro.query.order_by(Miembro.fecha_registro.desc()).limit(5).all()
     return render_template('index.html', miembros=ultimos_miembros)
 
+
+# REGISTRO Y API DE COMUNAS
+# /registro: muestra el formulario con las regiones disponibles.
+# el usuario selecciona región y mediante JavaScript se carga
+# dinámicamente el select de comunas.
+# /api/comunas/<int:region_id>: endpoint JSON que devuelve las
+# comunas de una región específica, se utiliza para carga dinámica
+# en el formulario de registro mediante fetch/AJAX.
 @app.route('/registro')
 def registro():
     regiones = Region.query.order_by(Region.id).all()
@@ -93,12 +103,20 @@ def api_comunas(region_id):
     comunas = Comuna.query.filter_by(region_id=region_id).order_by(Comuna.nombre).all()
     return jsonify([{'id': c.id, 'nombre': c.nombre} for c in comunas])
 
+
+# PROCESAMIENTO DEL FORMULARIO DE REGISTRO
+# recibe los datos del formulario POST, valida server-side,
+# crea el miembro y sus actividades, y procesa los archivos subidos.
+# flujo:
+# 1. validar datos del miembro (nombre, email, teléfono, comuna)
+# 2. validar cada actividad (nombre_act, tipo_act, dia, hora_inicio, duracion)
+# 3. si hay errores: mostrar formulario con mensajes
+# 4. si todo OK: crear registros en BD, guardar archivos, redirigir a inicio
+# las fotos se guardan con nombre único (nombre_act{id}.ext) para evitar
+# colisiones y se almacenan solo el nombre de archivo en la DB.
 @app.route('/registrar', methods=['POST'])
 def registrar():
     errores = []
-
-    # obtener datos de miembro y
-    # validar datos de miembro
     nombre = request.form.get('nombre', '').strip()
     email = request.form.get('email', '').strip()
     telefono = request.form.get('telefono', '').strip()
@@ -113,8 +131,6 @@ def registrar():
     if not comuna_id:
         errores.append("Debes seleccionar una comuna")
     
-    # obtener arrays de actividades y
-    # validar cada actividad
     nombres_act = request.form.getlist('nombre_act[]')
     tipos_act = request.form.getlist('tipo_actividad[]')
     descripciones = request.form.getlist('descripcion[]')
@@ -131,15 +147,11 @@ def registrar():
         if not dia:
             errores.append(f"Actividad {act_num}: Debes seleccionar un día")
     
-    # si hay errores, renderizar formulario con errores
-    # si no, crear miembro y actividades
     if errores:
         regiones = Region.query.order_by(Region.id).all()
         return render_template('registro.html', regiones=regiones, errores=errores)
     
     try:
-        # crear miembro con los campos que 
-        # ya fueron validados
         nuevo_miembro = Miembro(
             nombre=nombre,
             email=email,
@@ -165,8 +177,6 @@ def registrar():
             db.session.add(nueva_actividad)
             db.session.flush()
             
-            # procesar fotos de esta actividad específica
-            # cada actividad tiene su propio nombre de input: fotos_act_0[], fotos_act_1[], etc.
             archivos_actividad = request.files.getlist(f'fotos_act_{i}[]')
             for archivo in archivos_actividad:
                 if archivo and archivo.filename:
@@ -174,8 +184,7 @@ def registrar():
                     nombre_base, extension = os.path.splitext(filename)
                     filename_unico = f"{nombre_base}_act{nueva_actividad.id}{extension}"
                     ruta = os.path.join(app.config['UPLOAD_FOLDER'], filename_unico)
-                    archivo.save(ruta)
-                    
+                    archivo.save(ruta)                    
                     foto = Foto(
                         actividad_id=nueva_actividad.id,
                         nombre_archivo=filename_unico,
@@ -194,6 +203,13 @@ def registrar():
         return render_template('registro.html', regiones=regiones, errores=[str(e)])
 
 
+# LISTADO DE MIEMBROS CON PAGINACIÓN Y FILTROS
+# muestra todos los miembros paginados (5 por página) con opciones de filtro:
+# - búsqueda por nombre o email (búsqueda parcial con LIKE)
+# - filtro por comuna específica
+# la paginación usa paginate() y mantiene los parámetros
+# de filtro al navegar entre páginas (links anterior/siguiente).
+# los resultados se ordenan por fecha de registro descendente (más recientes primero).
 @app.route('/listado')
 def listado():
     page = request.args.get('page', 1, type=int)
@@ -227,10 +243,18 @@ def listado():
         comunas=comunas
     )
 
+
+# DETALLE DE UN MIEMBRO ESPECÍFICO
+# muestra la información completa de un miembro incluyendo:
+# - datos personales (nombre, email, teléfono, comuna, región)
+# - fecha de registro
+# - lista de actividades con sus fotos/videos
+# recibe el ID del miembro por query y valida que sea entero.
+# si no existe el ID o no es válido, redirige al listado con mensaje de error.
+# usa get_or_404 para mostrar página 404 si el miembro no existe.
 @app.route('/detalle')
 def detalle():
     id = request.args.get('id', type=int)
-    
     if not id:
         flash('ID de miembro no válido', 'error')
         return redirect(url_for('listado'))
@@ -242,6 +266,10 @@ def detalle():
     
     return render_template('detalle.html', miembro=miembro, actividades=actividades)
 
+
+# ESTADÍSTICAS (POR IMPLEMENTAR)
+# página reservada para mostrar estadísticas de uso de la plataforma.
+# actualmente solo renderiza el template estático.
 @app.route('/estadisticas')
 def estadisticas():
     return render_template('estadisticas.html')
