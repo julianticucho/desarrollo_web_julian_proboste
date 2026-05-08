@@ -1,151 +1,17 @@
-# Proyecto Web DCC - Comunidad de Actividades
+# Tarea 2: Sistema de Registro de Miembros y Actividades
 
-La página principal funciona como menú de navegación con botones para acceso rápido a las secciones principales: registro de miembros en pages/registro.html para inscribir nuevos usuarios y sus actividades, listado de miembros en pages/listado.html para ver la tabla con filtros y paginación, y estadísticas en pages/estadisticas.html para visualizar indicadores generales y gráficos de la comunidad.
+Esta aplicación web, desarrollada como parte del curso, permite gestionar el registro de miembros y sus actividades asociadas. El sistema ofrece una interfaz completa para visualizar los últimos ingresos, navegar a través de un listado paginado con filtros de búsqueda y examinar detalladamente la información de cada miembro, incluyendo los archivos multimedia que hayan subido.
 
-La página de registro en pages/registro.html tiene un formulario dividido en dos fieldsets: datos del miembro y actividades. La validación se realiza completamente en JavaScript antes del envío del formulario, evitando recargas de página. Los campos obligatorios están marcados con asterisco para claridad. Para el tipo de miembro se usan radio buttons para selección única entre pregrado, posgrado, funcionario y académico. Se añadió un campo de "Tipo de Actividad" para categorizar las propuestas en artística, deportiva, tecnológica u otros.
+## Decisiones de Implementación
 
-Las reglas de validación específicas del formulario son: el nombre del miembro debe tener mínimo 3 caracteres y solo puede contener letras y espacios (incluyendo acentos y ñ); el email debe contener arroba y un dominio válido con punto; el teléfono debe cumplir el formato chileno aceptando 9 dígitos que comienzan con 9 o 12 dígitos con prefijo +569; tanto el tipo de miembro como el tipo de actividad son campos obligatorios que requieren selección.
+Para el desarrollo del backend se optó por utilizar el framework Flask junto con SQLAlchemy como ORM para la gestión de la base de datos MySQL. Esta decisión se tomó principalmente para asegurar una comunicación robusta y segura con el servidor de base de datos, aprovechando las capacidades de SQLAlchemy para prevenir inyecciones SQL de manera nativa y facilitar la manipulación de datos mediante objetos Python en lugar de consultas SQL manuales.
 
-Para las actividades, las reglas de validación son: el nombre de la actividad debe tener mínimo 3 caracteres; el tipo de actividad debe seleccionarse entre artística, deportiva, tecnológica u otros; la descripción es opcional pero si se llena debe tener mínimo 10 caracteres; los horarios deben incluir al menos un día de la semana (lunes a domingo) y formato de hora (ej: 18:00); debe seleccionarse al menos una foto o video; el enlace debe empezar con http:// o https:// y ser una URL válida.
+En cuanto a la experiencia de usuario, se implementó un sistema dinámico para la selección de ubicaciones. En lugar de cargar todas las comunas al inicio, el formulario utiliza peticiones asíncronas mediante la API Fetch de JavaScript. De esta forma, las comunas se cargan y filtran automáticamente solo cuando el usuario selecciona una región específica, lo que agiliza la carga inicial de la página y hace el proceso de registro más fluido.
 
-La página de listado en pages/listado.html tiene búsqueda por nombre o email, filtrado por tipo de miembro, tabla con datos y enlaces a detalle, más controles de paginación. Los filtros permiten buscar rápidamente miembros específicos y la tabla muestra nombre, email, tipo y acción para ver detalles individuales. La página de detalle en pages/detalle.html muestra datos del miembro y sus actividades organizadas con tipo, horario, descripción, enlace y archivos adjuntos en contenedores img-container. Cada actividad tiene su propia tarjeta con toda la información relevante.
+El manejo de archivos multimedia fue otra área clave. Los archivos se almacenan físicamente en el servidor dentro de una estructura de carpetas estáticas, mientras que en la base de datos solo se guarda la referencia o nombre del archivo. Para evitar conflictos cuando distintos usuarios suben archivos con el mismo nombre, se implementó una lógica de renombrado automático que añade el ID de la actividad al nombre del archivo, asegurando que cada recurso sea único y localizable. Además, se utiliza la función `secure_filename` para garantizar que los nombres de los archivos no contengan caracteres que puedan comprometer la seguridad del sistema de archivos.
 
-La página de estadísticas en pages/estadisticas.html muestra indicadores generales y gráficos de torta y barras con imágenes PNG. Los gráficos se muestran en contenedores img-container al ancho completo. La sección de miembros por tipo muestra distribución por pregrado, posgrado, funcionarios y académicos, mientras que la sección de actividades por tipo muestra cantidades por categoría.
+Una de las funcionalidades más complejas de implementar fue la capacidad de registrar múltiples actividades para un mismo miembro en un solo formulario. Esta decisión se tomó para flexibilizar el registro y permitir que un usuario pueda reportar toda su participación de una sola vez. Para lograrlo, se desarrolló una lógica dinámica en el frontend que permite clonar bloques de campos de actividad y mantener sus índices actualizados mediante JavaScript. Un desafío técnico importante fue la asociación de archivos multimedia a cada actividad específica; esto se resolvió asignando nombres únicos a los inputs de archivos (como `fotos_act_0[]`, `fotos_act_1[]`) y re-indexándolos dinámicamente cada vez que se agrega o elimina una actividad. En el backend, Flask procesa estas listas de datos de forma paralela, iterando sobre ellas para crear múltiples registros en la tabla de actividades vinculados al ID del nuevo miembro, todo dentro de una misma transacción para asegurar que la operación sea exitosa en su totalidad o no se guarde nada.
 
-## Estructura HTML de las Páginas
+Respecto a la integridad de la información, se aplicó un criterio de validación doble. Aunque el frontend cuenta con validaciones en tiempo real para guiar al usuario, el servidor realiza una validación completa de todos los campos recibidos por POST. Si se detecta algún error, la aplicación es capaz de retornar al formulario manteniendo los datos que el usuario ya había ingresado, evitando que tenga que empezar de cero. Todo el proceso de guardado (miembro, actividades y fotos) se realiza bajo una misma transacción; si alguna parte del proceso falla, se ejecuta un rollback para evitar que queden datos parciales o inconsistentes en las tablas.
 
-index.html:
-
-```html
-<nav>
-  <a href="pages/registro.html">Registro</a>
-  <a href="pages/listado.html">Listado</a>
-  <a href="pages/estadisticas.html">Estadísticas</a>
-</nav>
-<h1>Bienvenido(a)</h1>
-```
-
-registro.html:
-
-```html
-<nav><a href="../index.html">Volver</a></nav>
-<h1>Registro de Miembros</h1>
-<form>
-  <fieldset>
-    Datos del Miembro
-    <input id="nombre" required />
-    <input id="email" required />
-    <input id="telefono" required />
-    <input type="radio" name="tipo" required />
-  </fieldset>
-  <fieldset>
-    Actividades
-    <input id="nombre_act" required />
-    <input id="descripcion" required />
-    <input id="horarios" required />
-    <input type="radio" name="tipo_actividad" required />
-    <input type="file" required />
-    <input id="url" required />
-  </fieldset>
-  <button>Registrar</button>
-</form>
-```
-
-listado.html:
-
-```html
-<nav><a href="../index.html">Volver</a></nav>
-<h1>Listado de Miembros</h1>
-<section>
-  Filtros
-  <input id="buscar" />
-  <select id="filtro_tipo">
-    <option>todos</option>
-    <option>estudiante</option>
-    <option>funcionario</option>
-    <option>academico</option>
-  </select>
-  <button>Aplicar filtros</button>
-</section>
-<table>
-  <thead>
-    <tr>
-      <th>Nombre</th>
-      <th>Email</th>
-      <th>Tipo</th>
-      <th>Acción</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>nombre</td>
-      <td>email</td>
-      <td>tipo</td>
-      <td><a href="detalle.html">Ver detalle</a></td>
-    </tr>
-  </tbody>
-</table>
-<div>Paginación: Anterior | Pág. 1 de N | Siguiente</div>
-```
-
-detalle.html:
-
-```html
-<nav><a href="listado.html">Volver al Listado</a></nav>
-<h1>Detalle del Miembro</h1>
-<section>
-  Datos del miembro
-  <p>Nombre: <strong>nombre</strong></p>
-  <p>Email: <strong>email</strong></p>
-  <p>Teléfono: <strong>telefono</strong></p>
-  <p>Tipo: <strong>tipo</strong></p>
-</section>
-<section>
-  Actividades Publicadas
-  <ul>
-    <li>
-      <h3>nombre actividad</h3>
-      <p>Tipo: <strong>tipo</strong></p>
-      <p>Horario: <strong>horario</strong></p>
-      <p>Descripción: <strong>descripcion</strong></p>
-      <p>Enlace: <a href="url">url</a></p>
-      <div class="img-container"><img src="imagen" /></div>
-      <a href="archivo">[ Ver archivo ]</a>
-    </li>
-  </ul>
-</section>
-```
-
-estadisticas.html:
-
-```html
-<nav><a href="../index.html">Volver</a></nav>
-<h1>Estadísticas y Métricas</h1>
-<section>
-  Indicadores Generales
-  <p>Total Miembros: 150</p>
-  <p>Total Actividades: 234</p>
-</section>
-<section>
-  Miembros por Tipo
-  <ul>
-    <li>Pregrado (30%)</li>
-    <li>Posgrado (30%)</li>
-    <li>Funcionarios (25%)</li>
-    <li>Académicos (15%)</li>
-  </ul>
-  <div class="img-container"><img src="img/grafico_torta_miembros.png" /></div>
-</section>
-<section>
-  Actividades por Tipo
-  <ul>
-    <li>Deportivas (45)</li>
-    <li>Artísticas (30)</li>
-    <li>Tecnológicas (15)</li>
-    <li>Otras (44)</li>
-  </ul>
-  <div class="img-container">
-    <img src="img/grafico_barras_actividades.png" />
-  </div>
-</section>
-```
+Finalmente, se configuró una clave secreta para la aplicación que permite el uso de sesiones y mensajes "flash". Esto permite que, tras realizar acciones importantes como un registro exitoso o encontrar un error, el usuario reciba una notificación clara en la parte superior de la pantalla al ser redirigido, mejorando significativamente la comunicación entre el sistema y la persona que lo utiliza.
