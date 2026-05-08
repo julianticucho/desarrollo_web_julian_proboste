@@ -30,7 +30,6 @@ Sistema de Gestión de Actividades - DCC
         <tr>
           <th>Nombre</th>
           <th>Email</th>
-          <th>Tipo</th>
           <th>Fecha registro</th>
         </tr>
       </thead>
@@ -39,7 +38,6 @@ Sistema de Gestión de Actividades - DCC
         <tr>
           <td>{{ miembro.nombre }}</td>
           <td>{{ miembro.email }}</td>
-          <td>{{ miembro.tipo }}</td>
           <td>{{ miembro.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</td>
         </tr>
         {% endfor %}
