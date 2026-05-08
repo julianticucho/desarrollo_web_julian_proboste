@@ -1,17 +1,45 @@
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.querySelector("form");
+  
+  // cargar comunas 
+  const regionSelect = document.getElementById("region");
+  const comunaSelect = document.getElementById("comuna");
+  
+  if (regionSelect) {
+    regionSelect.addEventListener("change", function() {
+      const regionId = this.value;
+      
+      if (!regionId) {
+        comunaSelect.innerHTML = '<option value="">Primero selecciona una región</option>';
+        comunaSelect.disabled = true;
+        return;
+      }
+      
+      fetch(`/api/comunas/${regionId}`)
+        .then(response => response.json())
+        .then(data => {
+          comunaSelect.innerHTML = '<option value="">Selecciona una comuna</option>';
+          data.forEach(comuna => {
+            const option = document.createElement("option");
+            option.value = comuna.id;
+            option.textContent = comuna.nombre;
+            comunaSelect.appendChild(option);
+          });
+          comunaSelect.disabled = false;
+        })
+        .catch(error => console.error("Error:", error));
+    });
+  }
+  
+  // al hacer submit del formulario
   form.addEventListener("submit", function (event) {
-    event.preventDefault();
-    console.log("Form submitted");
     const errors = validateForm();
     const errorContainer = document.getElementById("error-container");
-
-    if (errors.length === 0) {
-      errorContainer.style.display = "none";
-      alert("¡Registro exitoso!");
-      cleanForm();
-    } else {
-      console.log("Form is invalid");
+ 
+    if (errors.length > 0) {
+      // evitar envío si hay errores de validación
+      event.preventDefault();
+      
       const errorHTML = `
         <h3>Por favor, corrige los siguientes errores:</h3>
         <ul>
@@ -22,6 +50,8 @@ document.addEventListener("DOMContentLoaded", function () {
       errorContainer.style.display = "block";
       errorContainer.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+    // si no hay errores (errors.length === 0)
+    // el formulario se envía normalmente al servidor
   });
 });
 
@@ -37,8 +67,11 @@ function validateForm() {
   const phoneResult = validateMemberCellphone();
   if (!phoneResult.isValid) errors.push(phoneResult.error);
 
-  const typeResult = validateMemberType();
-  if (!typeResult.isValid) errors.push(typeResult.error);
+  const regionResult = validateMemberRegion();
+  if (!regionResult.isValid) errors.push(regionResult.error);
+
+  const comunaResult = validateMemberComuna();
+  if (!comunaResult.isValid) errors.push(comunaResult.error);
 
   const activityNameResult = validateActivityName();
   if (!activityNameResult.isValid) errors.push(activityNameResult.error);
@@ -54,9 +87,6 @@ function validateForm() {
 
   const filesResult = validateActivityFiles();
   if (!filesResult.isValid) errors.push(filesResult.error);
-
-  const urlResult = validateActivityURL();
-  if (!urlResult.isValid) errors.push(urlResult.error);
 
   return errors;
 }
@@ -126,28 +156,19 @@ function validateMemberCellphone() {
   };
 }
 
-function validateMemberType() {
-  const tipoSeleccionado = document.getElementById("tipo");
-  if (!tipoSeleccionado.value) {
-    return { isValid: false, error: "Debe seleccionar un tipo de miembro" };
+function validateActivityTime() {
+  const dia = document.getElementById("dia").value;
+  const horaInicio = document.getElementById("hora_inicio").value;
+  const duracion = document.getElementById("duracion").value;
+  
+  if (!dia) {
+    return { isValid: false, error: "Debe seleccionar un día" };
   }
-  return { isValid: true, error: null };
-}
-
-function validateActivityName() {
-  const activityInput = document.getElementById("nombre_act");
-  const activityName = activityInput.value.trim();
-  if (activityName === "") {
-    return {
-      isValid: false,
-      error: "El nombre de la actividad es obligatorio",
-    };
+  if (!horaInicio) {
+    return { isValid: false, error: "Debe ingresar hora de inicio" };
   }
-  if (activityName.length < 3) {
-    return {
-      isValid: false,
-      error: "El nombre de la actividad debe tener al menos 3 caracteres",
-    };
+  if (!duracion) {
+    return { isValid: false, error: "Debe ingresar duración" };
   }
   return { isValid: true, error: null };
 }
@@ -175,33 +196,35 @@ function validateActivityDescription() {
   return { isValid: true, error: null };
 }
 
-function validateActivityTime() {
-  const horariosInput = document.getElementById("horarios");
-  const horarios = horariosInput.value.trim();
-  if (horarios === "") {
-    return { isValid: false, error: "Los días/horarios son obligatorios" };
+function validateMemberRegion() {
+  const regionSelect = document.getElementById("region");
+  if (!regionSelect || !regionSelect.value) {
+    return { isValid: false, error: "Debe seleccionar una región" };
   }
-  const dias = [
-    "lunes",
-    "martes",
-    "miércoles",
-    "jueves",
-    "viernes",
-    "sábado",
-    "domingo",
-  ];
-  const tieneDia = dias.some((dia) => horarios.toLowerCase().includes(dia));
-  if (!tieneDia) {
+  return { isValid: true, error: null };
+}
+
+function validateMemberComuna() {
+  const comunaSelect = document.getElementById("comuna");
+  if (!comunaSelect || !comunaSelect.value) {
+    return { isValid: false, error: "Debe seleccionar una comuna" };
+  }
+  return { isValid: true, error: null };
+}
+
+function validateActivityName() {
+  const activityInput = document.getElementById("nombre_act");
+  const activityName = activityInput.value.trim();
+  if (activityName === "") {
     return {
       isValid: false,
-      error: "Debe incluir un día de la semana (ej: Lunes)",
+      error: "El nombre de la actividad es obligatorio",
     };
   }
-  const tieneHora = /\d{1,2}:\d{2}/.test(horarios);
-  if (!tieneHora) {
+  if (activityName.length < 3) {
     return {
       isValid: false,
-      error: "Debe incluir formato de hora (ej: 18:00)",
+      error: "El nombre de la actividad debe tener al menos 3 caracteres",
     };
   }
   return { isValid: true, error: null };
@@ -218,33 +241,3 @@ function validateActivityFiles() {
   return { isValid: true, error: null };
 }
 
-function validateActivityURL() {
-  const urlInput = document.getElementById("enlace");
-  const url = urlInput.value.trim();
-  if (url === "") {
-    return { isValid: false, error: "El enlace es obligatorio" };
-  }
-  if (!url.startsWith("http://") && !url.startsWith("https://")) {
-    return {
-      isValid: false,
-      error: "El enlace debe empezar con http:// o https://",
-    };
-  }
-  if (!url.includes(".")) {
-    return { isValid: false, error: "El enlace debe ser una URL válida" };
-  }
-  return { isValid: true, error: null };
-}
-
-function cleanForm() {
-  document.getElementById("nombre").value = "";
-  document.getElementById("email").value = "";
-  document.getElementById("telefono").value = "";
-  document.getElementById("nombre_act").value = "";
-  document.getElementById("descripcion").value = "";
-  document.getElementById("horarios").value = "";
-  document.getElementById("fotos").value = "";
-  document.getElementById("enlace").value = "";
-  document.getElementById("tipo").value = "";
-  document.getElementById("tipo_actividad").value = "";
-}
