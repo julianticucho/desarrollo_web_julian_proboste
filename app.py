@@ -1,6 +1,8 @@
 import os
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '123456'
@@ -83,7 +85,8 @@ def index():
 
 @app.route('/registro')
 def registro():
-    return render_template('registro.html')
+    regiones = Region.query.order_by(Region.id).all()
+    return render_template('registro.html', regiones=regiones)
 
 @app.route('/listado')
 def listado():
@@ -96,6 +99,93 @@ def detalle():
 @app.route('/estadisticas')
 def estadisticas():
     return render_template('estadisticas.html')
+
+@app.route('/api/comunas/<int:region_id>')
+def api_comunas(region_id):
+    comunas = Comuna.query.filter_by(region_id=region_id).order_by(Comuna.nombre).all()
+    return jsonify([{'id': c.id, 'nombre': c.nombre} for c in comunas])
+
+@app.route('/registrar', methods=['POST'])
+def registrar():
+    errores = []
+    nombre = request.form.get('nombre', '').strip()
+    email = request.form.get('email', '').strip()
+    telefono = request.form.get('telefono', '').strip()
+    comuna_id = request.form.get('comuna', '')
+    
+    if len(nombre) < 3:
+        errores.append("El nombre debe tener al menos 3 caracteres")
+    if not email or '@' not in email:
+        errores.append("El email no es válido")
+    if not telefono:
+        errores.append("El teléfono es obligatorio")
+    if not comuna_id:
+        errores.append("Debes seleccionar una comuna")
+    
+    nombre_act = request.form.get('nombre_act', '').strip()
+    tipo_act = request.form.get('tipo_actividad', '')
+    descripcion = request.form.get('descripcion', '').strip()
+    dia = request.form.get('dia', '')
+    hora_inicio = request.form.get('hora_inicio', '')
+    duracion = request.form.get('duracion', '')
+    
+    if len(nombre_act) < 3:
+        errores.append("El nombre de la actividad debe tener al menos 3 caracteres")
+    if not tipo_act:
+        errores.append("Debes seleccionar un tipo de actividad")
+    if not dia:
+        errores.append("Debes seleccionar un día")
+    
+    if errores:
+        regiones = Region.query.order_by(Region.id).all()
+        return render_template('registro.html', regiones=regiones, errores=errores)
+    
+    try:
+        nuevo_miembro = Miembro(
+            nombre=nombre,
+            email=email,
+            telefono=telefono,
+            comuna_id=int(comuna_id),
+            fecha_registro=datetime.now()
+        )
+        db.session.add(nuevo_miembro)
+        db.session.flush()
+        
+        nueva_actividad = Actividad(
+            miembro_id=nuevo_miembro.id,
+            nombre=nombre_act,
+            descripcion=descripcion if descripcion else None,
+            dia=dia,
+            hora_inicio=hora_inicio,
+            duracion=duracion,
+            tipo=tipo_act
+        )
+        db.session.add(nueva_actividad)
+        db.session.flush()
+        
+        archivos = request.files.getlist('fotos')
+        for archivo in archivos:
+            if archivo and archivo.filename:
+                filename = secure_filename(archivo.filename)
+                ruta = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+                archivo.save(ruta)
+                
+                foto = Foto(
+                    actividad_id=nueva_actividad.id,
+                    nombre_archivo=filename,
+                    ruta_archivo=ruta
+                )
+                db.session.add(foto)
+        
+        db.session.commit()
+        flash('¡Registro exitoso!', 'success')
+        return redirect(url_for('index'))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error: {str(e)}', 'error')
+        regiones = Region.query.order_by(Region.id).all()
+        return render_template('registro.html', regiones=regiones, errores=[str(e)])
 
 if __name__ == '__main__':    
     app.run(debug=True)
