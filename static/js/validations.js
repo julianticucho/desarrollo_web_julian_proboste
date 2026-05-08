@@ -55,6 +55,60 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
+// se crea una función para agregar un actividad
+let contadorActividades = 1;
+function agregarActividad() {
+  const container = document.getElementById("actividades-container");
+  const primeraActividad = container.querySelector(".actividad-item");
+  const nuevaActividad = primeraActividad.cloneNode(true);
+  
+  const inputs = nuevaActividad.querySelectorAll("input, select, textarea");
+  inputs.forEach(input => {
+    if (input.type !== "button") {
+      input.value = "";
+    }
+  });
+  
+  contadorActividades++;
+  const nuevoIndex = contadorActividades - 1;
+  nuevaActividad.setAttribute("data-index", nuevoIndex);
+  const titulo = nuevaActividad.querySelector("h3");
+  titulo.textContent = `Actividad ${contadorActividades}`;
+  
+  const fotosInput = nuevaActividad.querySelector(".fotos_act");
+  fotosInput.name = `fotos_act_${nuevoIndex}[]`;
+  
+  const btnEliminar = nuevaActividad.querySelector(".btn-eliminar");
+  btnEliminar.style.display = "inline-block";
+  
+  container.appendChild(nuevaActividad);
+}
+
+// se crea una función para eliminar una actividad
+function eliminarActividad(button) {
+  const actividad = button.closest(".actividad-item");
+  const container = document.getElementById("actividades-container");
+  
+  if (container.querySelectorAll(".actividad-item").length <= 1) {
+    alert("Debe mantener al menos una actividad");
+    return;
+  }
+  
+  actividad.remove();
+  
+  const actividades = container.querySelectorAll(".actividad-item");
+  actividades.forEach((act, index) => {
+    act.setAttribute("data-index", index);
+    const titulo = act.querySelector("h3");
+    titulo.textContent = `Actividad ${index + 1}`;
+    
+    const fotosInput = act.querySelector(".fotos_act");
+    fotosInput.name = `fotos_act_${index}[]`;
+  });
+  
+  contadorActividades = actividades.length;
+}
+
 function validateForm() {
   const errors = [];
 
@@ -73,20 +127,10 @@ function validateForm() {
   const comunaResult = validateMemberComuna();
   if (!comunaResult.isValid) errors.push(comunaResult.error);
 
-  const activityNameResult = validateActivityName();
-  if (!activityNameResult.isValid) errors.push(activityNameResult.error);
-
-  const activityTypeResult = validateActivityType();
-  if (!activityTypeResult.isValid) errors.push(activityTypeResult.error);
-
-  const descriptionResult = validateActivityDescription();
-  if (!descriptionResult.isValid) errors.push(descriptionResult.error);
-
-  const timeResult = validateActivityTime();
-  if (!timeResult.isValid) errors.push(timeResult.error);
-
-  const filesResult = validateActivityFiles();
-  if (!filesResult.isValid) errors.push(filesResult.error);
+  const activitiesResult = validateAllActivities();
+  if (!activitiesResult.isValid) {
+    activitiesResult.errors.forEach(err => errors.push(err));
+  }
 
   return errors;
 }
@@ -156,44 +200,71 @@ function validateMemberCellphone() {
   };
 }
 
-function validateActivityTime() {
-  const dia = document.getElementById("dia").value;
-  const horaInicio = document.getElementById("hora_inicio").value;
-  const duracion = document.getElementById("duracion").value;
+function validateAllActivities() {
+  const actividades = document.querySelectorAll(".actividad-item");
+  const errores = [];
+  let isValid = true;
   
-  if (!dia) {
-    return { isValid: false, error: "Debe seleccionar un día" };
-  }
-  if (!horaInicio) {
-    return { isValid: false, error: "Debe ingresar hora de inicio" };
-  }
-  if (!duracion) {
-    return { isValid: false, error: "Debe ingresar duración" };
-  }
-  return { isValid: true, error: null };
-}
-
-function validateActivityType() {
-  const tipoActividadSeleccionado = document.getElementById("tipo_actividad");
-  if (!tipoActividadSeleccionado.value) {
-    return { isValid: false, error: "Debe seleccionar un tipo de actividad" };
-  }
-  return { isValid: true, error: null };
-}
-
-function validateActivityDescription() {
-  const descriptionInput = document.getElementById("descripcion");
-  const description = descriptionInput.value.trim();
-  if (description === "") {
-    return { isValid: true, error: null };
-  }
-  if (description.length < 10) {
-    return {
-      isValid: false,
-      error: "La descripción debe tener al menos 10 caracteres",
-    };
-  }
-  return { isValid: true, error: null };
+  actividades.forEach((actividad, index) => {
+    const numActividad = index + 1;
+    
+    // validar nombre
+    const nombreInput = actividad.querySelector(".nombre_act");
+    const nombre = nombreInput.value.trim();
+    if (nombre === "") {
+      errores.push(`Actividad ${numActividad}: El nombre es obligatorio`);
+      isValid = false;
+    } else if (nombre.length < 3) {
+      errores.push(`Actividad ${numActividad}: El nombre debe tener al menos 3 caracteres`);
+      isValid = false;
+    }
+    
+    // validar tipo
+    const tipoInput = actividad.querySelector(".tipo_actividad");
+    if (!tipoInput.value) {
+      errores.push(`Actividad ${numActividad}: Debe seleccionar un tipo de actividad`);
+      isValid = false;
+    }
+    
+    // validar día
+    const diaInput = actividad.querySelector(".dia");
+    if (!diaInput.value) {
+      errores.push(`Actividad ${numActividad}: Debe seleccionar un día`);
+      isValid = false;
+    }
+    
+    // validar hora inicio
+    const horaInput = actividad.querySelector(".hora_inicio");
+    if (!horaInput.value) {
+      errores.push(`Actividad ${numActividad}: Debe ingresar hora de inicio`);
+      isValid = false;
+    }
+    
+    // validar duración
+    const duracionInput = actividad.querySelector(".duracion");
+    const duracion = duracionInput.value.trim();
+    if (duracion === "") {
+      errores.push(`Actividad ${numActividad}: Debe ingresar duración`);
+      isValid = false;
+    }
+    
+    // validar descripción (opcional, mínimo 10 caracteres si se ingresa)
+    const descInput = actividad.querySelector(".descripcion");
+    const descripcion = descInput.value.trim();
+    if (descripcion !== "" && descripcion.length < 10) {
+      errores.push(`Actividad ${numActividad}: La descripción debe tener al menos 10 caracteres`);
+      isValid = false;
+    }
+    
+    // validar fotos - al menos una por actividad
+    const fotosInput = actividad.querySelector(".fotos_act");
+    if (!fotosInput.files || fotosInput.files.length === 0) {
+      errores.push(`Actividad ${numActividad}: Debe seleccionar al menos una foto o video`);
+      isValid = false;
+    }
+  });
+  
+  return { isValid: isValid, errors: errores };
 }
 
 function validateMemberRegion() {
@@ -212,32 +283,5 @@ function validateMemberComuna() {
   return { isValid: true, error: null };
 }
 
-function validateActivityName() {
-  const activityInput = document.getElementById("nombre_act");
-  const activityName = activityInput.value.trim();
-  if (activityName === "") {
-    return {
-      isValid: false,
-      error: "El nombre de la actividad es obligatorio",
-    };
-  }
-  if (activityName.length < 3) {
-    return {
-      isValid: false,
-      error: "El nombre de la actividad debe tener al menos 3 caracteres",
-    };
-  }
-  return { isValid: true, error: null };
-}
 
-function validateActivityFiles() {
-  const filesInput = document.getElementById("fotos");
-  if (filesInput.files.length === 0) {
-    return {
-      isValid: false,
-      error: "Debe seleccionar al menos una foto o video",
-    };
-  }
-  return { isValid: true, error: null };
-}
 

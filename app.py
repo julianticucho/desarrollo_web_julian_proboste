@@ -108,6 +108,9 @@ def api_comunas(region_id):
 @app.route('/registrar', methods=['POST'])
 def registrar():
     errores = []
+
+    # obtener datos de miembro y
+    # validar datos de miembro
     nombre = request.form.get('nombre', '').strip()
     email = request.form.get('email', '').strip()
     telefono = request.form.get('telefono', '').strip()
@@ -122,25 +125,33 @@ def registrar():
     if not comuna_id:
         errores.append("Debes seleccionar una comuna")
     
-    nombre_act = request.form.get('nombre_act', '').strip()
-    tipo_act = request.form.get('tipo_actividad', '')
-    descripcion = request.form.get('descripcion', '').strip()
-    dia = request.form.get('dia', '')
-    hora_inicio = request.form.get('hora_inicio', '')
-    duracion = request.form.get('duracion', '')
+    # obtener arrays de actividades y
+    # validar cada actividad
+    nombres_act = request.form.getlist('nombre_act[]')
+    tipos_act = request.form.getlist('tipo_actividad[]')
+    descripciones = request.form.getlist('descripcion[]')
+    dias = request.form.getlist('dia[]')
+    horas_inicio = request.form.getlist('hora_inicio[]')
+    duraciones = request.form.getlist('duracion[]')
+
+    for i, (nombre_act, tipo_act, dia) in enumerate(zip(nombres_act, tipos_act, dias)):
+        act_num = i + 1
+        if len(nombre_act.strip()) < 3:
+            errores.append(f"Actividad {act_num}: El nombre debe tener al menos 3 caracteres")
+        if not tipo_act:
+            errores.append(f"Actividad {act_num}: Debes seleccionar un tipo de actividad")
+        if not dia:
+            errores.append(f"Actividad {act_num}: Debes seleccionar un día")
     
-    if len(nombre_act) < 3:
-        errores.append("El nombre de la actividad debe tener al menos 3 caracteres")
-    if not tipo_act:
-        errores.append("Debes seleccionar un tipo de actividad")
-    if not dia:
-        errores.append("Debes seleccionar un día")
-    
+    # si hay errores, renderizar formulario con errores
+    # si no, crear miembro y actividades
     if errores:
         regiones = Region.query.order_by(Region.id).all()
         return render_template('registro.html', regiones=regiones, errores=errores)
     
     try:
+        # crear miembro con los campos que 
+        # ya fueron validados
         nuevo_miembro = Miembro(
             nombre=nombre,
             email=email,
@@ -151,31 +162,38 @@ def registrar():
         db.session.add(nuevo_miembro)
         db.session.flush()
         
-        nueva_actividad = Actividad(
-            miembro_id=nuevo_miembro.id,
-            nombre=nombre_act,
-            descripcion=descripcion if descripcion else None,
-            dia=dia,
-            hora_inicio=hora_inicio,
-            duracion=duracion,
-            tipo=tipo_act
-        )
-        db.session.add(nueva_actividad)
-        db.session.flush()
-        
-        archivos = request.files.getlist('fotos')
-        for archivo in archivos:
-            if archivo and archivo.filename:
-                filename = secure_filename(archivo.filename)
-                ruta = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-                archivo.save(ruta)
-                
-                foto = Foto(
-                    actividad_id=nueva_actividad.id,
-                    nombre_archivo=filename,
-                    ruta_archivo=ruta
-                )
-                db.session.add(foto)
+        for i, (nombre_act, tipo_act, descripcion, dia, hora_inicio, duracion) in enumerate(
+            zip(nombres_act, tipos_act, descripciones, dias, horas_inicio, duraciones)
+        ):
+            nueva_actividad = Actividad(
+                miembro_id=nuevo_miembro.id,
+                nombre=nombre_act.strip(),
+                descripcion=descripcion.strip() if descripcion else None,
+                dia=dia,
+                hora_inicio=hora_inicio,
+                duracion=duracion,
+                tipo=tipo_act
+            )
+            db.session.add(nueva_actividad)
+            db.session.flush()
+            
+            # procesar fotos de esta actividad específica
+            # cada actividad tiene su propio nombre de input: fotos_act_0[], fotos_act_1[], etc.
+            archivos_actividad = request.files.getlist(f'fotos_act_{i}[]')
+            for archivo in archivos_actividad:
+                if archivo and archivo.filename:
+                    filename = secure_filename(archivo.filename)
+                    nombre_base, extension = os.path.splitext(filename)
+                    filename_unico = f"{nombre_base}_act{nueva_actividad.id}{extension}"
+                    ruta = os.path.join(app.config['UPLOAD_FOLDER'], filename_unico)
+                    archivo.save(ruta)
+                    
+                    foto = Foto(
+                        actividad_id=nueva_actividad.id,
+                        nombre_archivo=filename_unico,
+                        ruta_archivo=ruta
+                    )
+                    db.session.add(foto)
         
         db.session.commit()
         flash('¡Registro exitoso!', 'success')
