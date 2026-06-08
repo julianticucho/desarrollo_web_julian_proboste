@@ -316,6 +316,67 @@ def api_actividades_por_comuna():
     return jsonify([{'comuna': r.comuna, 'total': r.total} for r in resultados])
 
 
+# API DE COMENTARIOS
+# endpoints JSON para agregar y listar comentarios de una actividad.
+# GET retorna todos los comentarios, POST valida e inserta uno nuevo.
+
+@app.route('/api/actividad/<int:actividad_id>/comentarios', methods=['GET'])
+def api_comentarios(actividad_id):
+    # traer todos los registros de la tabla Comentario cuyo actividad_id
+    # coincida con el argumento de la URL y orderarlos por fecha del mas
+    # antiguo al mas reciente
+    comentarios = Comentario.query.filter_by(actividad_id=actividad_id).order_by(Comentario.fecha.asc()).all()
+    return jsonify([{
+        'id': c.id,
+        'nombre': c.nombre,
+        'texto': c.texto,
+        'fecha': c.fecha.strftime('%d/%m/%Y %H:%M')
+    } for c in comentarios])
+
+
+@app.route('/api/actividad/<int:actividad_id>/comentario', methods=['POST'])
+def api_agregar_comentario(actividad_id):
+    # tomar los datos enviados desde el formulario y aplicar
+    # los filtros de que el nombre debe tener entre 3 y 80 caracteres
+    # y que el texto debe tener al menos 5 caracteres
+    nombre = request.form.get('nombre', '').strip()
+    texto = request.form.get('texto', '').strip()
+    errores = []
+
+    if len(nombre) < 3 or len(nombre) > 80:
+        errores.append("El nombre debe tener entre 3 y 80 caracteres")
+    if len(texto) < 5:
+        errores.append("El texto del comentario debe tener al menos 5 caracteres")
+
+    if errores:
+        return jsonify({'success': False, 'errors': errores}), 400
+
+    # si no hay errores, insertar el comentario en la base de datos
+    # y devolver un JSON con el comentario insertado, hacer un try
+    # excepcion para manejar errores en la base de datos
+    try:
+        comentario = Comentario(
+            nombre=nombre,
+            texto=texto,
+            fecha=datetime.now(),
+            actividad_id=actividad_id
+        )
+        db.session.add(comentario)
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'comentario': {
+                'id': comentario.id,
+                'nombre': comentario.nombre,
+                'texto': comentario.texto,
+                'fecha': comentario.fecha.strftime('%d/%m/%Y %H:%M')
+            }
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'errors': [str(e)]}), 500
+
+
 # ESTADÍSTICAS
 # página que muestra los gráficos generados con Chart.js
 # obteniendo datos desde los endpoints JSON.
