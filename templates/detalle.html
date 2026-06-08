@@ -23,7 +23,7 @@ Detalle del Miembro - DCC
 <section>
   <h2>Actividades Publicadas</h2>
   {% if actividades %}
-    <ul>
+    <ul class="actividades-lista">
       {% for act in actividades %}
       <li>
         <h3>{{ act.nombre }}</h3>
@@ -42,6 +42,25 @@ Detalle del Miembro - DCC
             {% endfor %}
           </div>
         {% endif %}
+
+        <div class="comentarios-section">
+          <h4>Comentarios</h4>
+          <div id="comentarios-{{ act.id }}" class="comentarios-lista"></div>
+
+          <div id="errores-{{ act.id }}" class="error-container" style="display: none;"></div>
+
+          <form class="comentario-form" data-actividad-id="{{ act.id }}">
+            <div class="form-group">
+              <label for="nombre-{{ act.id }}">Nombre:</label>
+              <input type="text" id="nombre-{{ act.id }}" name="nombre" placeholder="Tu nombre" required minlength="3" maxlength="80">
+            </div>
+            <div class="form-group">
+              <label for="texto-{{ act.id }}">Comentario:</label>
+              <textarea id="texto-{{ act.id }}" name="texto" rows="4" cols="50" placeholder="Escribe tu comentario..." required minlength="5"></textarea>
+            </div>
+            <button type="submit" class="btn">Agregar comentario</button>
+          </form>
+        </div>
       </li>
       {% endfor %}
     </ul>
@@ -49,5 +68,95 @@ Detalle del Miembro - DCC
     <p>No hay actividades registradas</p>
   {% endif %}
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.comentario-form').forEach(function (form) {
+    var actividadId = form.getAttribute('data-actividad-id');
+    cargarComentarios(actividadId);
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var nombre = form.querySelector('input[name="nombre"]').value.trim();
+      var texto = form.querySelector('textarea[name="texto"]').value.trim();
+      var erroresDiv = document.getElementById('errores-' + actividadId);
+      erroresDiv.style.display = 'none';
+      erroresDiv.innerHTML = '';
+
+      var errors = [];
+      if (nombre.length < 3 || nombre.length > 80) {
+        errors.push('El nombre debe tener entre 3 y 80 caracteres');
+      }
+      if (texto.length < 5) {
+        errors.push('El texto del comentario debe tener al menos 5 caracteres');
+      }
+
+      if (errors.length > 0) {
+        mostrarErrores(erroresDiv, errors);
+        return;
+      }
+
+      var formData = new FormData();
+      formData.append('nombre', nombre);
+      formData.append('texto', texto);
+
+      fetch('/api/actividad/' + actividadId + '/comentario', {
+        method: 'POST',
+        body: formData
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.success) {
+          form.querySelector('input[name="nombre"]').value = '';
+          form.querySelector('textarea[name="texto"]').value = '';
+          cargarComentarios(actividadId);
+        } else {
+          mostrarErrores(erroresDiv, data.errors);
+        }
+      })
+      .catch(function () {
+        mostrarErrores(erroresDiv, ['Error de conexión con el servidor']);
+      });
+    });
+  });
+
+  function cargarComentarios(actividadId) {
+    var container = document.getElementById('comentarios-' + actividadId);
+    fetch('/api/actividad/' + actividadId + '/comentarios')
+      .then(function (r) { return r.json(); })
+      .then(function (comentarios) {
+        if (comentarios.length === 0) {
+          container.innerHTML = '<p>No hay comentarios aún.</p>';
+          return;
+        }
+        var html = '<ul class="comentarios-lista">';
+        comentarios.forEach(function (c) {
+          html += '<li><strong>' + escapeHtml(c.nombre) + '</strong> <em>(' + c.fecha + ')</em><br>' + escapeHtml(c.texto) + '</li>';
+        });
+        html += '</ul>';
+        container.innerHTML = html;
+      })
+      .catch(function () {
+        container.innerHTML = '<p>Error al cargar comentarios.</p>';
+      });
+  }
+
+  function mostrarErrores(container, errors) {
+    var html = '<h3>Por favor corrige los siguientes errores:</h3><ul>';
+    errors.forEach(function (e) {
+      html += '<li>' + escapeHtml(e) + '</li>';
+    });
+    html += '</ul>';
+    container.innerHTML = html;
+    container.style.display = 'block';
+  }
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+});
+</script>
 {% endblock %}
 

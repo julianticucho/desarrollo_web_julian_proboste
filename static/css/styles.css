@@ -303,6 +303,50 @@ table tbody tr:hover {
   margin-bottom: 16px;
 }
 
+/* styles for comments section */
+.comentarios-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.comentarios-section h4 {
+  color: var(--primary);
+  margin-bottom: 16px;
+}
+
+.comentarios-lista {
+  margin-bottom: 16px;
+}
+
+.comentarios-lista ul {
+  list-style: none;
+  padding: 0;
+}
+
+.comentarios-lista li {
+  background: rgba(35, 35, 35, 0.8);
+  padding: 12px;
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  border-left: 3px solid var(--primary);
+}
+
+.comentarios-lista li strong {
+  color: var(--primary);
+}
+
+.comentarios-lista li em {
+  color: var(--text-gray);
+  font-size: 12px;
+}
+
+/* overwrite list of activities */
+.actividades-lista li:hover {
+  background: none;
+  transform: none;
+}
+
 /* styles for media queries */
 @media (max-width: 768px) {
   body {
