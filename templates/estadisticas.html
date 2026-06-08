@@ -12,39 +12,90 @@ Estadísticas y Métricas - DCC
 <h1>Estadísticas y Métricas de la Comunidad</h1>
 
 <section>
-  <h2>Indicadores Generales:</h2>
-  <p>Total Miembros: 150</p>
-  <p>Total Actividades: 234</p>
-</section>
-
-<section>
-  <h2>Miembros por Tipo</h2>
-  <ul>
-    <li>Pregrado (30%)</li>
-    <li>Posgrado (30%)</li>
-    <li>Funcionarios (25%)</li>
-    <li>Académicos (15%)</li>
-  </ul>
-  <div class="img-container">
-    <img src="{{ url_for('static', filename='img/grafico_torta_miembros.png') }}" alt="gráfico de torta" />
-  </div>
+  <h2>Miembros Registrados por Día</h2>
+  <canvas id="chart-line" width="400" height="200"></canvas>
 </section>
 
 <section>
   <h2>Actividades por Tipo</h2>
-  <ul>
-    <li>Deportivas (45)</li>
-    <li>Artísticas (30)</li>
-    <li>Tecnológicas (15)</li>
-    <li>Otras (44)</li>
-  </ul>
-  <div class="img-container">
-    <img
-      src="{{ url_for('static', filename='img/grafico_barras_actividades.png') }}"
-      alt="gráfico de barras"
-    />
-  </div>
+  <canvas id="chart-pie" width="400" height="200"></canvas>
 </section>
+
+<section>
+  <h2>Actividades por Comuna</h2>
+  <canvas id="chart-bar" width="400" height="200"></canvas>
+</section>
+
+<nav>
+  <a href="{{ url_for('index') }}">Volver a la portada</a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // se piden los datos a flask mediante Fetch API
+  // se transforman los datos a formato JSON
+  // y se construye el gráfico con Chart.js
+  fetch('/api/estadisticas/miembros-por-dia')
+    .then(r => r.json())
+    .then(data => {
+      new Chart(document.getElementById('chart-line'), {
+        type: 'line',
+        data: {
+          labels: data.map(d => d.dia),
+          datasets: [{
+            label: 'Miembros registrados',
+            data: data.map(d => d.total),
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+            fill: true,
+            tension: 0.1
+          }]
+        }
+      });
+    });
+  
+  // se piden los datos a flask mediante Fetch API
+  // se transforman los datos a formato JSON
+  // y se construye el gráfico con Chart.js
+  fetch('/api/estadisticas/actividades-por-tipo')
+    .then(r => r.json())
+    .then(data => {
+      new Chart(document.getElementById('chart-pie'), {
+        type: 'pie',
+        data: {
+          labels: data.map(d => d.tipo),
+          datasets: [{
+            data: data.map(d => d.total),
+            backgroundColor: ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c']
+          }]
+        }
+      });
+    });
+
+  // se piden los datos a flask mediante Fetch API
+  // se transforman los datos a formato JSON
+  // y se construye el gráfico con Chart.js
+  fetch('/api/estadisticas/actividades-por-comuna')
+    .then(r => r.json())
+    .then(data => {
+      new Chart(document.getElementById('chart-bar'), {
+        type: 'bar',
+        data: {
+          labels: data.map(d => d.comuna),
+          datasets: [{
+            label: 'Actividades',
+            data: data.map(d => d.total),
+            backgroundColor: '#3498db'
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    });
+});
+</script>
 {% endblock %}
-
-
