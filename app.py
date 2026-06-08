@@ -277,9 +277,48 @@ def detalle():
     return render_template('detalle.html', miembro=miembro, actividades=actividades)
 
 
-# ESTADÍSTICAS (POR IMPLEMENTAR)
-# página reservada para mostrar estadísticas de uso de la plataforma.
-# actualmente solo renderiza el template estático.
+# API DE ESTADÍSTICAS
+# endpoints JSON para alimentar los gráficos con Chart.js.
+# cada endpoint ejecuta una consulta agregada y retorna datos
+# en formato lista de objetos.
+
+@app.route('/api/estadisticas/miembros-por-dia')
+def api_miembros_por_dia():
+    from sqlalchemy import func
+    resultados = db.session.query(
+        func.date(Miembro.fecha_registro).label('dia'),
+        func.count(Miembro.id).label('total')
+    ).group_by(func.date(Miembro.fecha_registro)).order_by(
+        func.date(Miembro.fecha_registro)
+    ).all()
+    return jsonify([{'dia': str(r.dia), 'total': r.total} for r in resultados])
+
+
+@app.route('/api/estadisticas/actividades-por-tipo')
+def api_actividades_por_tipo():
+    from sqlalchemy import func
+    resultados = db.session.query(
+        Actividad.tipo,
+        func.count(Actividad.id).label('total')
+    ).group_by(Actividad.tipo).all()
+    return jsonify([{'tipo': r.tipo, 'total': r.total} for r in resultados])
+
+
+@app.route('/api/estadisticas/actividades-por-comuna')
+def api_actividades_por_comuna():
+    from sqlalchemy import func
+    resultados = db.session.query(
+        Comuna.nombre.label('comuna'),
+        func.count(Actividad.id).label('total')
+    ).join(Miembro, Actividad.miembro_id == Miembro.id
+    ).join(Comuna, Miembro.comuna_id == Comuna.id
+    ).group_by(Comuna.id, Comuna.nombre).order_by(Comuna.nombre).all()
+    return jsonify([{'comuna': r.comuna, 'total': r.total} for r in resultados])
+
+
+# ESTADÍSTICAS
+# página que muestra los gráficos generados con Chart.js
+# obteniendo datos desde los endpoints JSON.
 @app.route('/estadisticas')
 def estadisticas():
     return render_template('estadisticas.html')
