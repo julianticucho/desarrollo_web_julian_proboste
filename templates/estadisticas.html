@@ -36,6 +36,8 @@ document.addEventListener('DOMContentLoaded', function () {
   // se piden los datos a flask mediante Fetch API
   // se transforman los datos a formato JSON
   // y se construye el gráfico con Chart.js
+  // el gráfico es de tipo línea y muestra la cantidad 
+  // de miembros registrados por día
   fetch('/api/estadisticas/miembros-por-dia')
     .then(r => r.json())
     .then(data => {
@@ -55,9 +57,9 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
   
-  // se piden los datos a flask mediante Fetch API
-  // se transforman los datos a formato JSON
-  // y se construye el gráfico con Chart.js
+  // la misma estructura que antes
+  // el grafico es de tipo torta y muestra la cantidad 
+  // de actividades por tipo
   fetch('/api/estadisticas/actividades-por-tipo')
     .then(r => r.json())
     .then(data => {
@@ -73,9 +75,9 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
-  // se piden los datos a flask mediante Fetch API
-  // se transforman los datos a formato JSON
-  // y se construye el gráfico con Chart.js
+  // denuevo la misma estructura que antes y el 
+  // gráfico es de tipo barra y muestra la cantidad
+  // de actividades por comuna
   fetch('/api/estadisticas/actividades-por-comuna')
     .then(r => r.json())
     .then(data => {
