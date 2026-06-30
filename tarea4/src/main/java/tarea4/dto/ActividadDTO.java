@@ -1,6 +1,24 @@
 package tarea4.dto;
 
+// los DTOSs son clases que se usan exclusivamente para 
+// transportar datos entre backend y frontend
+// la entidad Actividad tiene mucha informacion innecesaria
+// y sensible, como contraseña del miembro, ids internos,
+// datos pesados, etc...
+// el controlador la ocupa con toDTO(actividad)
 public class ActividadDTO {
+    
+    // ejemplo del JSON resultante
+    // {
+    //   "id": 12,
+    //   "nombreActividad": "Taller de Yoga al Aire Libre",
+    //   "descripcion": "Clase básica de yoga.",
+    //   "dia": "Sábado",
+    //   "tipo": "Deporte",
+    //   "nombreMiembro": "Juan Pérez",
+    //   "comuna": "La Pintana",
+    //   "nota": "6"
+    // }
     private Integer id;
     private String nombreActividad;
     private String descripcion;
