@@ -347,6 +347,86 @@ table tbody tr:hover {
   transform: none;
 }
 
+/* styles for search results mark/highlight */
+mark {
+  background: #ffd700;
+  color: #1a1a1a;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.sin-resultados {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-gray);
+  font-style: italic;
+}
+
+.nota-cell {
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.btn-evaluar {
+  padding: 6px 14px;
+  font-size: 12px;
+  background: #27ae60;
+  border-color: #27ae60;
+}
+
+.btn-evaluar:hover {
+  background: rgba(39, 174, 96, 0.1);
+  color: #27ae60;
+  border-color: #27ae60;
+}
+
+.selector-nota {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.selector-nota label {
+  font-size: 12px;
+  color: var(--text-white);
+}
+
+.selector-nota select {
+  padding: 6px;
+  background: rgba(55, 55, 55, 0.9);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-white);
+  font-size: 14px;
+  width: 100%;
+}
+
+.selector-nota .btn-confirmar {
+  background: #27ae60;
+  border-color: #27ae60;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.selector-nota .btn-confirmar:hover {
+  background: rgba(39, 174, 96, 0.1);
+  color: #27ae60;
+}
+
+.selector-nota .btn-cancelar {
+  background: #e74c3c;
+  border-color: #e74c3c;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.selector-nota .btn-cancelar:hover {
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+}
+
 /* styles for media queries */
 @media (max-width: 768px) {
   body {
