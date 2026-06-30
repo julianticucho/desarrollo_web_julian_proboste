@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Gesti&oacute;n de Actividades - DCC</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <h1>Sistema de Gesti&oacute;n de Actividades - DCC</h1>
+    <p>Bienvenido(a). Seleccione una opci&oacute;n para continuar:</p>
+    <ul>
+        <li>
+            <a href="#" class="btn">Registro</a>
+            <p>Registrar nuevos miembros y actividades</p>
+        </li>
+        <li>
+            <a href="#" class="btn">Listado</a>
+            <p>Ver tabla de miembros, filtrar y buscar</p>
+        </li>
+        <li>
+            <a href="#" class="btn">Estad&iacute;sticas</a>
+            <p>Ver indicadores y m&eacute;tricas de la comunidad</p>
+        </li>
+    </ul>
+
+    <section>
+        <h2>Buscador de Actividades</h2>
+        <div class="form-group">
+            <label for="buscador">Buscar actividades:</label>
+            <input type="text" id="buscador" placeholder="Escribe al menos 3 caracteres..." autocomplete="off">
+        </div>
+        <div id="resultados"></div>
+    </section>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
